@@ -1875,3 +1875,25 @@ Raw evidence subpartition_worker_20261128.json and subpartition_worker_tests.txt
 No speedup claim. Unrestricted10958 exploration remains incomplete.
 Next add strict source-bound subpartition persistence and parent-enforced timeout;
 current worker uses POSIX alarm and can lose output if externally killed.
+
+## 2026-11-29: one-subpartition persistence connected
+
+Verified PR1 open atfe77564a8b5eb21174ce92259038a4e0e6385a81.
+Added resume_subpartition.run API: source/token/split/operator/target identity,
+exclusive lock, exact rejected-count checks, atomic fsync/replace, parent timeout
+that kills/waits for worker. Only complete rejected records saved. Candidates
+remain unverified and unsaved. Duplicate keys and mismatches rejected.
+Tests include actual worker save, skip with launches forbidden, target mismatch,
+and candidate not saved, plus previous worker/coverage tests.
+Raw test log subpartition_persistence_tests.txt. Full suite not rerun.
+
+Example: run(list('123456')+['789'],3,'+',10958,'subpartition_63_3_add.json',5)
+from resume_subpartition. 31250 rejected,0 unresolved,no candidate,0.185020s,
+RSS13184KiB; second invocation skipped without recomputation.5s/768MiB budget.
+Raw evidence subpartition_persistence_20261129.json; saved single-subpartition
+record subpartition_63_3_add.json. Recomputed prior raw result because it lacked
+this source-bound persistence identity; no fingerprint was forcibly rewritten.
+Existing179 completed whole masks unchanged. No full-search completion claim.
+Next integrate scheduler across unfinished masks, validate malformed worker
+responses more comprehensively, and aggregate only complete subpartition sets.
+Unrestricted10958 remains incomplete. No speedup claim from a single timing.

@@ -1,0 +1,27 @@
+{
+  "status": "complete_rejected",
+  "rejected": 31250,
+  "unresolved": 0,
+  "candidate": null,
+  "expected": 31250,
+  "tokens": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "789"
+  ],
+  "split": 3,
+  "op": "+",
+  "target": "10958",
+  "budget_seconds": 5,
+  "memory_mib": 768,
+  "seconds": 0.18501956899999072,
+  "peak_rss_kib": 13184,
+  "resume": {
+    "status": "skipped",
+    "rejected": 31250
+  }
+}
