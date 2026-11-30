@@ -1897,3 +1897,26 @@ Existing179 completed whole masks unchanged. No full-search completion claim.
 Next integrate scheduler across unfinished masks, validate malformed worker
 responses more comprehensively, and aggregate only complete subpartition sets.
 Unrestricted10958 remains incomplete. No speedup claim from a single timing.
+
+## 2026-11-30 — reject malformed completion responses
+Reproduced 19 failed assertions and four exceptions with malformed JSON,
+non-object/duplicate-key output, omitted fields, bool-as-integer, wrong identity,
+counts and budgets. resume_subpartition now normalizes these to worker_error
+and never persists an invalid complete_rejected response.
+Command: python -m unittest test_resume_subpartition test_run_subpartition test_structural_subpartition
+Result: 9 tests passed, 0.329s (subpartition_validation_tests_20261130.txt).
+Full suite not rerun; arithmetic solver unchanged.
+
+Budgeted new subpartition: from resume_subpartition import run;
+run(list('123456')+['789'],3,'-',10958,'subpartition_63_3_subtract.json',5).
+31250 rejected, zero unresolved/candidates, 0.183370s worker time,
+peak RSS 13184KiB, parent deadline 5s, child virtual memory 768MiB.
+Second invocation skipped. Evidence: subpartition_validation_20261130.json.
+No exponent cap in this experimental worker; 4096-bit materialization guard
+preserves unsupported cases as unresolved. This is not a whole-search result.
+Source change invalidates the old addition-subpartition checkpoint; preserved
+as historical evidence, not forcibly migrated. Whole-mask solver identity
+unchanged; 179 completed masks retained without rerunning.
+10958 unrestricted search remains incomplete; no impossibility claim.
+Next: scheduler aggregation across unfinished masks, independent candidate
+verification, and checkpoint migration only with explicit validation.

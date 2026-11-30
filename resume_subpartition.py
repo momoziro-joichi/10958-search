@@ -42,11 +42,30 @@ def run(tokens, split, op, target, path, seconds=5):
         except subprocess.TimeoutExpired:
             return dict(status='timeout')
         if p.returncode: return dict(status='worker_error')
-        r=json.loads(p.stdout)
-        valid=(r.get('status')=='complete_rejected' and r.get('candidate') is None
-               and type(r.get('rejected')) is int and r['rejected']==count
-               and type(r.get('unresolved')) is int and r['unresolved']==0
-               and all(r.get(k)==v for k,v in identity.items() if k!='sources'))
+        def unique_result(pairs):
+            result={}
+            for key,value in pairs:
+                if key in result: raise ValueError('duplicate worker key')
+                result[key]=value
+            return result
+        try:
+            r=json.loads(p.stdout,object_pairs_hook=unique_result)
+        except (ValueError,TypeError):
+            return dict(status='worker_error')
+        required=dict(tokens=tokens,split=split,op=op,target=identity['target'],
+                      expected=count,budget_seconds=seconds,memory_mib=768)
+        if (type(r) is not dict
+            or any(type(r.get(k)) is not type(v) or r[k]!=v for k,v in required.items())
+            or any(type(r.get(k)) is not int or r[k]<0 for k in ('rejected','unresolved'))
+            or r['rejected']+r['unresolved']>count
+            or 'candidate' not in r
+            or r.get('status') not in ('complete_rejected','unresolved',
+                                      'candidate_unverified','TimeoutError','MemoryError')):
+            return dict(status='worker_error')
+        valid=(r['status']=='complete_rejected' and r['candidate'] is None
+               and r['rejected']==count and r['unresolved']==0)
+        if r['status']=='complete_rejected' and not valid:
+            return dict(status='worker_error')
         if valid:
             fd,tmp=tempfile.mkstemp(dir=path.parent)
             try:
