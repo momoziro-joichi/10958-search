@@ -1920,3 +1920,18 @@ unchanged; 179 completed masks retained without rerunning.
 10958 unrestricted search remains incomplete; no impossibility claim.
 Next: scheduler aggregation across unfinished masks, independent candidate
 verification, and checkpoint migration only with explicit validation.
+
+## 2026-12-01 — fixed-tokenization scheduler
+Added schedule_subpartitions.run(tokens,target,directory,seconds=60,per_partition=5).
+Visits every root split/operator and reuses validated per-partition records.
+Total budget capped at 600s; each child remains capped at 768MiB virtual memory.
+Only all rejected/skipped results yield tokenization_rejected; unresolved,
+worker failures and timeouts cannot yield completion. Candidate stops unverified.
+Directory must belong to one tokenization/target; mismatches fail closed.
+Tests: python -m unittest test_schedule_subpartitions test_resume_subpartition test_run_subpartition test_structural_subpartition
+13 tests passed in 0.637s; real child execution, resume without launches,
+candidate stop, unresolved handling, and expired deadline covered.
+No new 10958 exploration this run; unrestricted search remains incomplete.
+No arithmetic changes, no migration of old source fingerprints, no speedup claim.
+Next: connect this scheduler to unfinished whole-mask selection with source-bound
+aggregation; run nine-digit partitions within a shared 600-second budget.

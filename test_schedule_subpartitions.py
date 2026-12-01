@@ -1,0 +1,25 @@
+import tempfile
+import unittest
+from unittest.mock import patch
+from schedule_subpartitions import run
+
+class SchedulerTests(unittest.TestCase):
+    def test_real_complete_and_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            a=run(['2','3'],99,d,10)
+            self.assertEqual(a['status'],'tokenization_rejected')
+            self.assertEqual(len(a['results']),5)
+            with patch('resume_subpartition.subprocess.run',side_effect=AssertionError):
+                b=run(['2','3'],99,d,10)
+            self.assertTrue(all(r['result']['status']=='skipped' for r in b['results']))
+    def test_unresolved_not_complete(self):
+        with tempfile.TemporaryDirectory() as d, patch('schedule_subpartitions.run_partition',return_value={'status':'unresolved'}):
+            self.assertEqual(run(['2','3'],99,d,10)['status'],'incomplete')
+    def test_candidate_stops(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=run(['2','3'],5,d,10)
+            self.assertEqual(r['status'],'candidate_unverified')
+            self.assertEqual(len(r['results']),1)
+    def test_expired_budget_no_launch(self):
+        with tempfile.TemporaryDirectory() as d, patch('schedule_subpartitions.time.monotonic',side_effect=[0,2]), patch('schedule_subpartitions.run_partition',side_effect=AssertionError):
+            self.assertEqual(run(['2','3'],99,d,1)['status'],'budget_exhausted')

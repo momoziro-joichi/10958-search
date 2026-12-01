@@ -1,0 +1,27 @@
+"""Budgeted traversal of root partitions for one fixed tokenization."""
+from pathlib import Path
+import time
+from resume_subpartition import run as run_partition
+
+def run(tokens, target, directory, seconds=60, per_partition=5):
+    if type(seconds) is not int or not 1 <= seconds <= 600:
+        raise ValueError('total budget must be 1..600 seconds')
+    if type(per_partition) is not int or not 1 <= per_partition <= 60:
+        raise ValueError('partition budget must be 1..60 seconds')
+    tokens=list(tokens)
+    if len(tokens)<2: raise ValueError('at least two tokens required')
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    deadline=time.monotonic()+seconds
+    results=[]
+    for split in range(1,len(tokens)):
+        for index,op in enumerate(('+','-','*','/','^')):
+            remaining=int(deadline-time.monotonic())
+            if remaining<1:
+                return dict(status='budget_exhausted',results=results)
+            result=run_partition(tokens,split,op,target,
+                directory/f'{split}_{index}.json',min(per_partition,remaining))
+            results.append(dict(split=split,op=op,result=result))
+            if result['status']=='candidate_unverified':
+                return dict(status='candidate_unverified',results=results)
+    complete=all(r['result']['status'] in ('skipped','complete_rejected') for r in results)
+    return dict(status='tokenization_rejected' if complete else 'incomplete',results=results)
