@@ -1935,3 +1935,15 @@ No new 10958 exploration this run; unrestricted search remains incomplete.
 No arithmetic changes, no migration of old source fingerprints, no speedup claim.
 Next: connect this scheduler to unfinished whole-mask selection with source-bound
 aggregation; run nine-digit partitions within a shared 600-second budget.
+
+## 2026-12-02 — exercise scheduler on nine-digit tokenization
+Fresh PR head 8868d8c, open. Added scheduler CLI and README reproduction command.
+13 related tests passed in 0.767s; CLI smoke target99/tokens2,3 completed.
+Ran tokens1,2,3,4,5,6,789 target10958, total30s/per-partition2s/768MiB.
+Wall28.056217s: 26 newly complete rejected partitions, 3 timeouts, 1 skipped.
+Reused existing validated subtraction record at split3; did not rewrite hashes.
+Saved all completed records in subpartitions_mask63 and full results in
+scheduler_search_20261202.json. No candidate found, tokenization incomplete.
+No whole-mask completion added; no unrestricted impossibility claim.
+Next resume these records with a larger per-partition budget for three timeouts,
+then integrate remaining-mask selection. Full test suite not rerun.

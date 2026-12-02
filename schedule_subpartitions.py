@@ -25,3 +25,16 @@ def run(tokens, target, directory, seconds=60, per_partition=5):
                 return dict(status='candidate_unverified',results=results)
     complete=all(r['result']['status'] in ('skipped','complete_rejected') for r in results)
     return dict(status='tokenization_rejected' if complete else 'incomplete',results=results)
+
+if __name__ == '__main__':
+    import argparse
+    import json
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--tokens',nargs='+',required=True)
+    parser.add_argument('--target',default='10958')
+    parser.add_argument('--directory',required=True)
+    parser.add_argument('--seconds',type=int,default=60)
+    parser.add_argument('--per-partition',type=int,default=5)
+    args=parser.parse_args()
+    print(json.dumps(run(args.tokens,args.target,args.directory,
+                         args.seconds,args.per_partition),indent=2))

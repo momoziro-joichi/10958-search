@@ -553,3 +553,14 @@ powers using exact modular arithmetic for +,-,*,/. Passing these necessary
 checks does not prove equality. Nested powers can remain unresolved.
 The source identity now includes symbolic_residue.py: previous structural
 checkpoints are historical evidence and require a fresh path for new runs.
+
+### Experimental root-subpartition resume
+For one fixed tokenization (not the entire concatenation search):
+```sh
+python schedule_subpartitions.py --tokens 1 2 3 4 5 6 789 --target 10958 --directory subpartitions_mask63 --seconds 30 --per-partition 2
+```
+Completed records are validated and skipped. Use the same directory only for
+the same tokenization/target/source identity. Total budget is at most 600s,
+each child has a 768MiB virtual-memory limit. This experimental solver has no
+exponent cap; its 4096-bit materialization guard can leave cases unresolved.
+An incomplete result is not a proof of impossibility.
