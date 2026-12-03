@@ -23,3 +23,12 @@ class SchedulerTests(unittest.TestCase):
     def test_expired_budget_no_launch(self):
         with tempfile.TemporaryDirectory() as d, patch('schedule_subpartitions.time.monotonic',side_effect=[0,2]), patch('schedule_subpartitions.run_partition',side_effect=AssertionError):
             self.assertEqual(run(['2','3'],99,d,1)['status'],'budget_exhausted')
+
+    def test_invalid_input_has_no_filesystem_side_effect(self):
+        from pathlib import Path
+        for tokens,target in [(['2','x'],9),(['2','３'],9),(['2','3'],'bad')]:
+            with self.subTest(tokens=tokens,target=target), tempfile.TemporaryDirectory() as d:
+                p=Path(d)/'new'
+                with self.assertRaises(ValueError):
+                    run(tokens,target,p,5)
+                self.assertFalse(p.exists())

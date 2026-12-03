@@ -1947,3 +1947,25 @@ scheduler_search_20261202.json. No candidate found, tokenization incomplete.
 No whole-mask completion added; no unrestricted impossibility claim.
 Next resume these records with a larger per-partition budget for three timeouts,
 then integrate remaining-mask selection. Full test suite not rerun.
+
+## 2026-12-03 — mask63 root partitions completed
+Fresh PR head f5a76ad, open. Read scheduler and previous progress.
+Resumed tokens1,2,3,4,5,6,789 target10958 using existing source-bound records:
+60s total, 15s per child, virtual memory768MiB. 27 partitions skipped;
+three previously timed-out partitions completed, each rejecting131250 trees.
+Wall6.498618s; highest new worker RSS13432KiB. All30 root partitions now
+complete rejected for this fixed tokenization only. No candidate/unresolved.
+Raw results scheduler_search_20261203.json; added three checkpoint records.
+This experimental path has no exponent cap, but unsupported symbolic evaluation
+is unresolved rather than discarded (4096-bit materialization guard).
+Whole-mask checkpoint was not modified; do not count mask63 twice when merging.
+Unrestricted10958 search across all tokenizations remains incomplete.
+
+Scheduler now validates ASCII tokens and Fraction target before creating a
+directory. Added no-filesystem-side-effect regression for malformed inputs.
+14 related tests passed in0.668s (scheduler_tests_20261203.txt); full suite not run.
+Command: python -m unittest test_schedule_subpartitions test_resume_subpartition test_run_subpartition test_structural_subpartition
+Reproduce/resume: python schedule_subpartitions.py --tokens 1 2 3 4 5 6 789 --target 10958 --directory subpartitions_mask63 --seconds 60 --per-partition 15
+Search ran before the scheduler-only validation edit; worker dependencies and
+checkpoint fingerprints unchanged. Next integrate validated tokenization
+completion into whole-mask selection without recomputing these30 partitions.
