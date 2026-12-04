@@ -1969,3 +1969,14 @@ Reproduce/resume: python schedule_subpartitions.py --tokens 1 2 3 4 5 6 789 --ta
 Search ran before the scheduler-only validation edit; worker dependencies and
 checkpoint fingerprints unchanged. Next integrate validated tokenization
 completion into whole-mask selection without recomputing these30 partitions.
+
+## 2026-12-04 — read-only completion audit
+Added audit_subpartitions.audit(tokens,target,directory): validates all root
+records, current source hashes, exact identity and counts without worker launches.
+Missing records return incomplete; mismatches and duplicate keys fail closed.
+10 focused tests passed in1.054s. Mask63:30 valid records,2062500 rejected trees,
+0.011236s audit time. Evidence audit_mask63_20261204.json and audit_tests_20261204.txt.
+Reproduce: audit(list('123456')+['789'],10958,'subpartitions_mask63').
+No new10958 exploration or full-suite run. No exponent cap in experimental path;
+4096-bit guard retains unsupported cases as unresolved. Global search incomplete.
+Next integrate read-only audit with unfinished tokenization selection.
