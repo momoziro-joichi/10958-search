@@ -564,3 +564,8 @@ the same tokenization/target/source identity. Total budget is at most 600s,
 each child has a 768MiB virtual-memory limit. This experimental solver has no
 exponent cap; its 4096-bit materialization guard can leave cases unresolved.
 An incomplete result is not a proof of impossibility.
+
+When every root record already exists and validates, the experimental scheduler
+returns `tokenization_rejected` with `results: []` and an `audit` summary.
+It does not launch partition workers. This status covers only the supplied
+tokenization, not every possible concatenation of the digits.

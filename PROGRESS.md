@@ -1980,3 +1980,18 @@ Reproduce: audit(list('123456')+['789'],10958,'subpartitions_mask63').
 No new10958 exploration or full-suite run. No exponent cap in experimental path;
 4096-bit guard retains unsupported cases as unresolved. Global search incomplete.
 Next integrate read-only audit with unfinished tokenization selection.
+
+## 2026-12-05 — connect read-only audit to scheduler
+Fresh PR head ed6af64, open. Scheduler now audits existing root records before
+partition scheduling. Fully completed tokenizations return an audit summary
+without entering the partition runner; incomplete records continue normally.
+Audit time is included in the total deadline. Source identities remain unchanged
+for underlying worker records. No checkpoint migration or record rewriting.
+11 focused tests passed in1.131s (scheduler_audit_tests_20261205.txt).
+Actual mask63 completion reused in0.009135s with partition runner patched to
+raise if called. 2062500 rejected trees validated, zero new search workers.
+Evidence scheduler_audit_20261205.json. No speedup claim from single observation.
+No new10958 search or full-suite run. Global search remains incomplete.
+Reproduce with existing README scheduler command; completed responses now have
+results=[] and an audit object. Next add cross-tokenization selection using
+validated whole-mask records plus this completed-subpartition audit.

@@ -1,6 +1,7 @@
 """Budgeted traversal of root partitions for one fixed tokenization."""
 from pathlib import Path
 from fractions import Fraction
+from audit_subpartitions import audit
 import time
 from resume_subpartition import run as run_partition
 
@@ -14,8 +15,12 @@ def run(tokens, target, directory, seconds=60, per_partition=5):
     if any(type(t) is not str or not t or any(c not in '0123456789' for c in t) for t in tokens):
         raise ValueError('ASCII digit tokens required')
     target=str(Fraction(target))
-    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
     deadline=time.monotonic()+seconds
+    directory=Path(directory)
+    checked=audit(tokens,target,directory)
+    if checked["status"]=="tokenization_rejected":
+        return dict(status="tokenization_rejected",results=[],audit=checked)
+    directory.mkdir(parents=True,exist_ok=True)
     results=[]
     for split in range(1,len(tokens)):
         for index,op in enumerate(('+','-','*','/','^')):

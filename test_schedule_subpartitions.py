@@ -32,3 +32,11 @@ class SchedulerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     run(tokens,target,p,5)
                 self.assertFalse(p.exists())
+
+    def test_complete_audit_avoids_partition_runner(self):
+        with tempfile.TemporaryDirectory() as d:
+            run(['2','3'],99,d,10)
+            with patch('schedule_subpartitions.run_partition',side_effect=AssertionError):
+                r=run(['2','3'],99,d,10)
+            self.assertEqual(r['audit']['rejected'],5)
+            self.assertEqual(r['results'],[])
