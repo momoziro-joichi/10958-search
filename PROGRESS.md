@@ -1995,3 +1995,18 @@ No new10958 search or full-suite run. Global search remains incomplete.
 Reproduce with existing README scheduler command; completed responses now have
 results=[] and an audit object. Next add cross-tokenization selection using
 validated whole-mask records plus this completed-subpartition audit.
+
+## 2026-12-06 — select unfinished tokenizations from both record types
+Added select_unfinished.select(digits,target,checkpoint,root).
+Validates whole-mask identity using existing loader and audits remaining
+subpartition directories. Reuses union of completed masks without double counting.
+No checkpoint mutation or search worker launch. Mask0 stays pending if absent.
+9 focused tests passed in1.350s; combining both sources, missing subpartitions
+and wrong identity tested (selection_tests_20261206.txt).
+Actual select('123456789',10958,'structural_checkpoint_residue.json','.'):
+180 reused,76 pending,0.042141s. First pending mask95 tokens1,2,3,4,5,67,89.
+Evidence selection_20261206.json. Existing179 whole masks plus mask63 reused.
+No additional10958 exploration or full-suite run; global search incomplete.
+Next feed pending mask95 to scheduler with shared total budget <=600s and
+768MiB child virtual memory. Experimental solver exponent cap remains absent;
+4096-bit materialization guard preserves unsupported cases as unresolved.
