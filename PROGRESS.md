@@ -2010,3 +2010,18 @@ No additional10958 exploration or full-suite run; global search incomplete.
 Next feed pending mask95 to scheduler with shared total budget <=600s and
 768MiB child virtual memory. Experimental solver exponent cap remains absent;
 4096-bit materialization guard preserves unsupported cases as unresolved.
+
+## 2026-12-07 — complete mask95 via pending selection
+Fresh remote head4e3ee95, open. Restored missing local selector from pinned
+remote source before execution (initial import failed; no search ran then).
+Python3.12.16. Selected first pending mask95 tokens1,2,3,4,5,67,89.
+60s total/5s per child/768MiB virtual memory; wall20.307929s,
+all30 root partitions complete rejected, peak worker RSS13440KiB.
+No candidate or unresolved partition. Saved source-bound records in
+subpartitions_mask95; raw result search_20261207.json.
+Selection now reuses181 masks,75 pending (selection_20261207.json).
+9 focused tests passed in1.305s; full suite not rerun. No solver changes.
+Reproduce: python schedule_subpartitions.py --tokens 1 2 3 4 5 67 89 --target 10958 --directory subpartitions_mask95 --seconds 60 --per-partition 5
+No exponent cap in experimental path;4096-bit guard retains unsupported cases
+as unresolved. Global10958 search remains incomplete, not an impossibility proof.
+Next select next pending mask and continue within shared execution budget.
