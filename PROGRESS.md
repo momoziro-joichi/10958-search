@@ -2025,3 +2025,18 @@ Reproduce: python schedule_subpartitions.py --tokens 1 2 3 4 5 67 89 --target 10
 No exponent cap in experimental path;4096-bit guard retains unsupported cases
 as unresolved. Global10958 search remains incomplete, not an impossibility proof.
 Next select next pending mask and continue within shared execution budget.
+
+## 2026-12-08 — complete mask111 and verify selector coverage
+Fresh PR head b0fa071, open. Read selector and prior progress; selected mask111
+(tokens1,2,3,4,56,7,89) from validated pending list.
+60s total/5s per child/768MiB virtual memory: all30 partitions complete rejected,
+wall22.573120s, peak worker RSS13408KiB. No candidate or unresolved partition.
+Persisted subpartitions_mask111 and search_20261208.json. Selection now182 reused,
+74 pending (selection_20261208.json). Completed masks not recomputed.
+Added coverage regression: all8 masks of1234 produce unique tokenizations,
+preserve digit order and correct cut count, including no-cut and all-cut cases.
+10 related tests passed in1.498s (selection_tests_20261208.txt); full suite not run.
+Reproduce: python schedule_subpartitions.py --tokens 1 2 3 4 56 7 89 --target 10958 --directory subpartitions_mask111 --seconds 60 --per-partition 5
+Experimental exponent cap absent;4096-bit guard retains unsupported cases as
+unresolved. Global10958 search incomplete; no impossibility claim.
+Next continue pending selection, prioritizing analysis if unresolved cases appear.

@@ -15,3 +15,16 @@ class SelectionTests(unittest.TestCase):
             run(['2','3'],99,Path(d)/'subpartitions_mask1',10)
             self.assertEqual(select('23',99,p,d),dict(reused=[0,1],pending=[]))
             with self.assertRaises(ValueError): select('23',98,p,d)
+
+    def test_all_masks_preserve_digit_order_and_unique_cuts(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'whole.json';ident=identity('1234',99)
+            save(p,dict(schema=1,identity=ident,completed={}),ident)
+            result=select('1234',99,p,d)
+            self.assertEqual(len(result['pending']),8)
+            self.assertEqual(len({tuple(x['tokens']) for x in result['pending']}),8)
+            for x in result['pending']:
+                self.assertEqual(''.join(x['tokens']),'1234')
+                self.assertEqual(len(x['tokens']),x['mask'].bit_count()+1)
+            self.assertEqual(result['pending'][0]['tokens'],['1234'])
+            self.assertEqual(result['pending'][-1]['tokens'],list('1234'))
