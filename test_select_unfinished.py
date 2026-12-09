@@ -28,3 +28,17 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(len(x['tokens']),x['mask'].bit_count()+1)
             self.assertEqual(result['pending'][0]['tokens'],['1234'])
             self.assertEqual(result['pending'][-1]['tokens'],list('1234'))
+
+    def test_corrupt_subpartition_cannot_be_reused(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'whole.json';ident=identity('23',99)
+            save(p,dict(schema=1,identity=ident,completed={}),ident)
+            directory=Path(d)/'subpartitions_mask1'
+            run(['2','3'],99,directory,10)
+            record=directory/'1_0.json'
+            data=json.loads(record.read_text())
+            data['identity']['sources']['strategy_probe.py']='stale'
+            record.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                select('23',99,p,d)

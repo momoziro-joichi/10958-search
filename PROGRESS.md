@@ -2040,3 +2040,21 @@ Reproduce: python schedule_subpartitions.py --tokens 1 2 3 4 56 7 89 --target 10
 Experimental exponent cap absent;4096-bit guard retains unsupported cases as
 unresolved. Global10958 search incomplete; no impossibility claim.
 Next continue pending selection, prioritizing analysis if unresolved cases appear.
+
+## 2026-12-09 — mask119 exposes unresolved symbolic cases
+Fresh head3ab0bb3, open. Selected tokens1,2,3,45,6,7,89 (mask119).
+60s total/5s per child/768MiB virtual memory; wall26.504349s,
+peak worker RSS13380KiB. 26 root partitions completed rejected and saved;
+4 remain unresolved: split4 operators +,-,*,/ each have5 unresolved trees.
+No candidate. This is not a timeout: increasing time alone will not resolve
+unsupported symbolic arithmetic. Do not mark mask119 complete or rerun its
+26 completed partitions. Global completion remains182/256 with74 pending.
+Raw results search_20261209.json; completed records subpartitions_mask119.
+Added regression ensuring stale subpartition source hashes stop selection.
+11 related tests passed in1.949s; full suite not rerun.
+Reproduce: python schedule_subpartitions.py --tokens 1 2 3 45 6 7 89 --target 10958 --directory subpartitions_mask119 --seconds 60 --per-partition 5
+Experimental exponent cap absent;4096-bit materialization guard retains
+unsupported cases as unresolved, never proof of impossibility.
+Next extract these20 unresolved trees and extend exact symbolic reasoning
+with independent checks before retrying. Existing records must be revalidated
+against any changed solver identity rather than forcibly migrated.
