@@ -2058,3 +2058,20 @@ unsupported cases as unresolved, never proof of impossibility.
 Next extract these20 unresolved trees and extend exact symbolic reasoning
 with independent checks before retrying. Existing records must be revalidated
 against any changed solver identity rather than forcibly migrated.
+
+## 2026-12-10 — isolate mask119 unresolved expression family
+Fresh head2ded97e, open. Extracted all20 unresolved trees from only the four
+unfinished root partitions (not the26 completed ones). 1.582818s,
+peak RSS11988KiB, outer60s/inner55s/768MiB virtual-memory budget.
+Evidence unresolved_20261210.json; reproduction:
+timeout 60 python diagnose_mask119.py > unresolved_new.json
+All cases have left subtree (1 op A), A=2^(3^45), and right B=6^(7^89),
+with inner op in +,-,*,/,^ and outer op in +,-,*,/.
+Existing direct LazyPower-pair residue checks do not cover the wrapped left
+subtree. This identifies a symbolic representation gap, not a timeout.
+Diagnostic uses4096-entry LRU, Fraction target, no exponent cap;4096-bit
+materialization guard leaves unsupported operations unresolved.
+No solver or checkpoint identity changes, no new completed mask, no full-suite
+run. Global search remains incomplete. Next implement recursive rational
+residue evaluation with explicit definedness/integer-exponent checks and
+independent small-expression comparisons before applying it to this family.
