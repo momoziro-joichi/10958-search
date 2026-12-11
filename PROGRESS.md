@@ -2075,3 +2075,18 @@ No solver or checkpoint identity changes, no new completed mask, no full-suite
 run. Global search remains incomplete. Next implement recursive rational
 residue evaluation with explicit definedness/integer-exponent checks and
 independent small-expression comparisons before applying it to this family.
+
+## 2026-12-11 — recursive rejection-only residue prototype
+Fresh head0bc4677, open. Added recursive_residue.py isolated from search runner.
+Traverses arithmetic wrappers around defined rational/LazyPower leaves.
+Division requires a unit residue, proving nonzero divisor; unsupported powers
+remain unknown. Residue mismatch proves inequality, never equality.
+Independent Fraction arithmetic comparisons over a,b=-3..3 and four operators,
+plus undefined division/zero-power tests:2 tests passed in0.008s.
+20 extracted cases:16 rejected,4 unresolved in0.001854s,30s/768MiB budget.
+Remaining4 have left1^(2^(3^45)); require defined integer-exponent reasoning.
+Evidence recursive_result_20261211.json; run python -m unittest test_recursive_residue.
+Prototype not integrated: no source fingerprints migrated, no completed masks
+added. Global10958 search still incomplete. No full suite run. Next validate
+nested wrappers and huge-exponent special bases before integration; maintain
+old checkpoint evidence separately when worker source identity changes.
