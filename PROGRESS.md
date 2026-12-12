@@ -2109,3 +2109,29 @@ Prototype remains outside persisted workers; no checkpoint identity changed,
 no completed partition/mask newly claimed.10958 not found; global search incomplete.
 Next integrate the validated rejection filter with explicit new source identity,
 retaining old completion evidence without silently accepting incompatible records.
+
+## 2026-12-12 — integrate recursive residues into subpartition search
+
+Parent 1666b582. Preserved the original matcher and whole-mask checkpoint.
+The new worker calls reject only on unknown trees. Audit and resume now
+share strict schema and source validation, including boolean versus integer
+checks. Legacy completion is compatible only as documented in README.
+
+Linux, 768 MiB virtual memory, 60 seconds per mask, 10 per partition.
+No exponent cap. The 4096-bit guard permits unknowns, never a rejection by size.
+Mask 119 skipped 26 validated records, completed four (125,000 trees) in
+2.079186 s wall, peak worker RSS 13,440 KiB. Replay launched zero workers.
+Mask 123 completed 30 partitions (2,062,500 trees) in 28.126869 s wall,
+peak worker RSS 13,596 KiB. Both had zero unresolved and no candidate.
+See mask119_integrated.json and mask123_integrated.json. Validated selection
+advanced from 182 to 184 of 256 tokenizations. 72 remain, starting at 125.
+This does not establish impossibility. No full regression suite run.
+
+33 targeted tests passed in 4.657 s. Reproduce tests and audit the saved runs
+with the following commands. Completed records skip computation.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_recursive_residue test_audit_subpartitions test_resume_subpartition test_run_subpartition test_schedule_subpartitions test_select_unfinished test_lazy_exponent test_symbolic_residue test_residue_integration
+timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 45 6 7 89 --directory subpartitions_mask119 --seconds 60 --per-partition 10
+timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 34 5 6 7 89 --directory subpartitions_mask123 --seconds 60 --per-partition 10
+```

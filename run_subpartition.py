@@ -7,6 +7,7 @@ import resource
 import signal
 import time
 import strategy_probe as probe
+from recursive_residue import reject
 from structural_subpartition import subtree_partition, expected_subtree_count
 
 
@@ -30,6 +31,8 @@ def run(tokens, split, op, target, seconds=5):
     try:
         for tree in subtree_partition(tokens,split,op):
             match=probe.matches_target(tree,target)
+            if match is None:
+                match = reject(tree, target)
             if match is True:
                 result.update(status='candidate_unverified',candidate=tree);break
             result['rejected' if match is False else 'unresolved']+=1

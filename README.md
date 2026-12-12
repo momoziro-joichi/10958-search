@@ -569,3 +569,18 @@ When every root record already exists and validates, the experimental scheduler
 returns `tokenization_rejected` with `results: []` and an `audit` summary.
 It does not launch partition workers. This status covers only the supplied
 tokenization, not every possible concatenation of the digits.
+
+### Structural search with recursive residues
+
+The subpartition worker tries modular arithmetic only when the exact matcher
+returns unknown. Different residues prove inequality. Equal residues leave
+the expression unresolved. There is no exponent cap in this mode. The
+4096-bit threshold defers large powers and unresolved trees block completion.
+New schema 2 records include the recursive filter's SHA-256. Schema 1 is
+accepted only for the reviewed worker and persistence hashes from 1666b582
+with matching shared sources, inputs and complete counts. These records had
+no unknown trees, so the fallback cannot change their results.
+
+Run or resume the next pending tokenization on Linux with
+`timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 23 4 5 6 7 89 --directory subpartitions_mask125 --seconds 60 --per-partition 10`.
+See PROGRESS.md for coverage. Tokenizations differ greatly in cost.

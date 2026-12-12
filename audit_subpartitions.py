@@ -1,6 +1,6 @@
 """Read-only completion audit. Never launches workers or rewrites records."""
 from fractions import Fraction
-from hashlib import sha256
+from resume_subpartition import compatible, completion_record
 import json
 from pathlib import Path
 from structural_subpartition import expected_subtree_count
@@ -9,9 +9,6 @@ def audit(tokens,target,directory):
     tokens=list(tokens)
     if len(tokens)<2 or any(type(t) is not str or not t or any(c not in '0123456789' for c in t) for t in tokens):
         raise ValueError('at least two ASCII digit tokens required')
-    names=('resume_subpartition.py','run_subpartition.py','structural_subpartition.py',
-           'strategy_probe.py','symbolic_residue.py','structural_lock.py')
-    sources={n:sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in names}
     target=str(Fraction(target))
     missing=[]; rejected=0
     def unique(pairs):
@@ -27,8 +24,8 @@ def audit(tokens,target,directory):
             except FileNotFoundError:
                 missing.append([split,op]);continue
             count=expected_subtree_count(len(tokens),split)
-            expected=dict(schema=1,identity=dict(tokens=tokens,split=split,op=op,target=target,sources=sources),rejected=count)
-            if json.dumps(saved,sort_keys=True)!=json.dumps(expected,sort_keys=True):
+            expected = completion_record(tokens, split, op, target)
+            if not compatible(saved, expected):
                 raise ValueError(f'checkpoint mismatch: {path}')
             rejected+=count
     return dict(status='incomplete' if missing else 'tokenization_rejected',

@@ -11,17 +11,37 @@ from structural_lock import checkpoint_lock
 from structural_subpartition import expected_subtree_count
 
 
+def completion_record(tokens, split, op, target):
+    names = ('resume_subpartition.py', 'run_subpartition.py', 'structural_subpartition.py',
+             'strategy_probe.py', 'symbolic_residue.py', 'structural_lock.py', 'recursive_residue.py')
+    sources = {n: sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in names}
+    identity = dict(tokens=list(tokens), split=split, op=op, target=str(Fraction(target)),
+                    sources=sources)
+    return dict(schema=2, identity=identity, rejected=expected_subtree_count(len(tokens), split))
+
+
+def compatible(saved, current):
+    # At 1666b582 the same enumerator and matcher had no fallback. A completed
+    # record had zero unknowns, so the new fallback would never be called.
+    if isinstance(saved, dict) and saved.get('schema') == 1:
+        sources = current['identity']['sources'].copy()
+        del sources['recursive_residue.py']
+        sources.update({
+            'resume_subpartition.py': '7a45db5b823069b884477f9bc4fd2c5207012a107c65638825b13228835b483d',
+            'run_subpartition.py': '6ef773dab0dd9a8afa2ea2baa51e3d2a2eff68a6eae5599a5d39c8a489131c8b',
+        })
+        current = dict(current, schema=1, identity=dict(current['identity'], sources=sources))
+    return json.dumps(saved, sort_keys=True) == json.dumps(current, sort_keys=True)
+
+
 def run(tokens, split, op, target, path, seconds=5):
     tokens=list(tokens)
     if type(seconds) is not int or not 1 <= seconds <= 60: raise ValueError('invalid budget')
     if any(not isinstance(t,str) or not t or any(c not in '0123456789' for c in t) for t in tokens): raise ValueError('invalid tokens')
     count=expected_subtree_count(len(tokens),split)
     if op not in ('+','-','*','/','^'): raise ValueError('invalid operator')
-    names=('resume_subpartition.py','run_subpartition.py','structural_subpartition.py',
-           'strategy_probe.py','symbolic_residue.py','structural_lock.py')
-    identity=dict(tokens=tokens,split=split,op=op,target=str(Fraction(target)),
-                  sources={n:sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in names})
-    record=dict(schema=1,identity=identity,rejected=count)
+    record = completion_record(tokens, split, op, target)
+    identity = record['identity']
     path=Path(path)
     with checkpoint_lock(path):
         if path.exists():
@@ -32,7 +52,7 @@ def run(tokens, split, op, target, path, seconds=5):
                     d[k]=v
                 return d
             saved=json.loads(path.read_text(),object_pairs_hook=unique)
-            if saved!=record or type(saved.get('schema')) is not int or type(saved.get('rejected')) is not int:
+            if not compatible(saved, record):
                 raise ValueError('checkpoint mismatch')
             return dict(status='skipped',rejected=count)
         try:

@@ -1,4 +1,4 @@
-"""Experimental rejection-only filter; not yet wired into persisted search."""
+"""Rejection-only fallback for unresolved subpartition trees."""
 from fractions import Fraction
 from math import gcd
 from strategy_probe import evaluate, LazyPower, INVALID, lazy_is_integer
