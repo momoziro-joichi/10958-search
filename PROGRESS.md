@@ -2090,3 +2090,22 @@ Prototype not integrated: no source fingerprints migrated, no completed masks
 added. Global10958 search still incomplete. No full suite run. Next validate
 nested wrappers and huge-exponent special bases before integration; maintain
 old checkpoint evidence separately when worker source identity changes.
+
+
+## 2026-12-12 — prove integer exponents before simplifying powers of one
+Fresh PR #1 head0154d36, open/unmerged. Extended isolated recursive_residue.py:
+1^E becomes 1 only when E is a defined LazyPower with proven integer value.
+Noninteger reciprocal powers and undefined exponents remain unknown.
+Added independent Fraction comparisons for 5000-bit arithmetic wrappers,
+negative huge integer exponents, undefined/noninteger cases and nonunit divisors.
+12 targeted tests passed (see recursive_tests_20261212.txt); full suite not run.
+Reproduce: timeout 30 bash -c 'ulimit -v 786432; python -m unittest test_recursive_residue test_symbolic_residue test_lazy_exponent'
+Reproduce diagnostic: timeout 35 python benchmark_recursive_residue.py
+All20 previously extracted mask119 trees rejected,0 unresolved,0.001569076s,
+peak RSS9856KiB (single run); inner30s, virtual memory768MiB. Evidence:
+recursive_result_20261212.json. No exponent cap; inherited4096-bit materialization
+threshold yields symbolic/unknown values, not exclusion. No full search performed.
+Prototype remains outside persisted workers; no checkpoint identity changed,
+no completed partition/mask newly claimed.10958 not found; global search incomplete.
+Next integrate the validated rejection filter with explicit new source identity,
+retaining old completion evidence without silently accepting incompatible records.

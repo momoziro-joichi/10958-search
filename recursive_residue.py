@@ -1,7 +1,7 @@
 """Experimental rejection-only filter; not yet wired into persisted search."""
 from fractions import Fraction
 from math import gcd
-from strategy_probe import evaluate, LazyPower, INVALID
+from strategy_probe import evaluate, LazyPower, INVALID, lazy_is_integer
 from symbolic_residue import residue
 
 def tree_residue(tree,modulus):
@@ -13,6 +13,15 @@ def tree_residue(tree,modulus):
         return residue(value.base,value.exponent,modulus)
     if isinstance(tree,str): return None
     op,left,right=tree
+    if op == '^':
+        # Simplify only after proving the exponent is a defined integer.
+        # A modular residue alone cannot establish integrality.
+        base = evaluate(left)
+        exponent = evaluate(right)
+        if base == Fraction(1) and isinstance(exponent, LazyPower):
+            if lazy_is_integer(exponent):
+                return 1 % modulus
+        return None
     if op not in ('+','-','*','/'): return None
     a=tree_residue(left,modulus);b=tree_residue(right,modulus)
     if a is None or b is None: return None
