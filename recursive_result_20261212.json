@@ -1,0 +1,10 @@
+{
+  "trees": 20,
+  "rejected": 20,
+  "unresolved": 0,
+  "seconds": 0.0015690760000097725,
+  "peak_rss_kib": 9856,
+  "budget_seconds": 30,
+  "memory_mib": 768,
+  "status": "diagnostic_only_global_search_incomplete"
+}

@@ -1,0 +1,51 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from audit_subpartitions import audit
+from schedule_subpartitions import run
+
+class AuditTests(unittest.TestCase):
+    def test_complete_missing_and_corruption(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(audit(['2','3'],99,d)['status'],'incomplete')
+            run(['2','3'],99,d,10)
+            self.assertEqual(audit(['2','3'],99,d)['rejected'],5)
+            self.assertEqual(audit(['2','3'],99,d)['status'],'tokenization_rejected')
+            p=Path(d)/'1_0.json'
+            s=json.loads(p.read_text());s['identity']['split']=True
+            p.write_text(json.dumps(s))
+            with self.assertRaises(ValueError): audit(['2','3'],99,d)
+    def test_wrong_target_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            run(['2','3'],99,d,10)
+            with self.assertRaises(ValueError): audit(['2','3'],98,d)
+
+    def test_mixed_records_and_stale_sources(self):
+        from resume_subpartition import run as resume
+        from unittest.mock import patch
+        tokens = ['1','2','3','45','6','7','89']
+        with tempfile.TemporaryDirectory() as d:
+            record = Path(d)/'1_0.json'
+            legacy = Path(__file__).parent/'subpartitions_mask119'/'1_0.json'
+            record.write_bytes(legacy.read_bytes())
+            with patch('resume_subpartition.subprocess.run',side_effect=AssertionError):
+                self.assertEqual(resume(tokens,1,'+',10958,record)['status'],'skipped')
+            data = json.loads(record.read_text())
+            data['identity']['sources']['run_subpartition.py'] = 'unknown'
+            record.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                audit(tokens,10958,d)
+            with self.assertRaises(ValueError):
+                resume(tokens,1,'+',10958,record)
+
+    def test_recursive_source_required_for_new_records(self):
+        with tempfile.TemporaryDirectory() as d:
+            run(['2','3'],99,d,10)
+            p=Path(d)/'1_0.json'
+            data=json.loads(p.read_text())
+            self.assertEqual(data['schema'],2)
+            del data['identity']['sources']['recursive_residue.py']
+            p.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                audit(['2','3'],99,d)
