@@ -2135,3 +2135,29 @@ timeout 45 prlimit --as=805306368 python -m unittest test_recursive_residue test
 timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 45 6 7 89 --directory subpartitions_mask119 --seconds 60 --per-partition 10
 timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 34 5 6 7 89 --directory subpartitions_mask123 --seconds 60 --per-partition 10
 ```
+
+## 2026-12-13 — resume small partitions first
+
+Parent feff145f. Python 3.12.16 on Linux, 768 MiB address space per worker.
+Masks 125 and 126 used the previous traversal, 60 s each, 10 s per
+partition, 125 s combined outer timeout. Each rejected 2,062,500 trees
+in 30 partitions. Wall times 21.365 and 23.190 s, peak worker RSS 13,572
+and 13,488 KiB respectively. See mask125_integrated.json and mask126_integrated.json.
+
+Reproduced the scheduler choosing a larger edge split before a smaller
+unfinished split. Now use the audited missing list in ascending tree count.
+No matcher or checkpoint identity changes. 34 targeted tests passed in
+2.476 s, full suite not run. Mask 127 with the new order saved nine
+partitions covering 3,703,125 trees. One attempt timed out and remains
+pending. Budget exhausted, peak reported RSS 13,184 KiB excluding timeout.
+See mask127_integrated.json. No candidate. Validated 186/256 tokenizations,
+70 incomplete. No exponent cap, 4096-bit materialization threshold,
+unknowns prevent completion. Next resume 127 and investigate slow splits.
+Commands reuse saved completions. For 125 and 126 use the parent for original ordering.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_schedule_subpartitions test_select_unfinished test_resume_subpartition test_recursive_residue test_audit_subpartitions test_lazy_exponent test_symbolic_residue test_residue_integration test_run_subpartition
+timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 23 4 5 6 7 89 --directory subpartitions_mask125 --seconds 60 --per-partition 10
+timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 12 3 4 5 6 7 89 --directory subpartitions_mask126 --seconds 60 --per-partition 10
+timeout 35 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 30 --per-partition 10
+```

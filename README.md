@@ -581,6 +581,7 @@ accepted only for the reviewed worker and persistence hashes from 1666b582
 with matching shared sources, inputs and complete counts. These records had
 no unknown trees, so the fallback cannot change their results.
 
-Run or resume the next pending tokenization on Linux with
-`timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 23 4 5 6 7 89 --directory subpartitions_mask125 --seconds 60 --per-partition 10`.
+The scheduler orders missing partitions by their exact expression counts.
+Partial runs report only attempted partitions. Resume mask 127 on Linux with
+`timeout 35 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 30 --per-partition 10`.
 See PROGRESS.md for coverage. Tokenizations differ greatly in cost.

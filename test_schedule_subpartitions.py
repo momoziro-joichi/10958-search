@@ -40,3 +40,15 @@ class SchedulerTests(unittest.TestCase):
                 r=run(['2','3'],99,d,10)
             self.assertEqual(r['audit']['rejected'],5)
             self.assertEqual(r['results'],[])
+
+    def test_short_budget_prioritizes_small_missing_partitions(self):
+        from pathlib import Path
+        import json
+        from resume_subpartition import completion_record
+        tokens = list('1234')
+        with tempfile.TemporaryDirectory() as d:
+            Path(d,'2_0.json').write_text(json.dumps(completion_record(tokens,2,'+',99)))
+            with patch('schedule_subpartitions.run_partition',
+                       return_value={'status':'candidate_unverified'}) as worker:
+                run(tokens,99,d,10)
+                self.assertEqual(worker.call_args.args[1:3], (2,'-'))

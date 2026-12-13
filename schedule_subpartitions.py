@@ -3,6 +3,7 @@ from pathlib import Path
 from fractions import Fraction
 from audit_subpartitions import audit
 import time
+from structural_subpartition import expected_subtree_count
 from resume_subpartition import run as run_partition
 
 def run(tokens, target, directory, seconds=60, per_partition=5):
@@ -22,16 +23,19 @@ def run(tokens, target, directory, seconds=60, per_partition=5):
         return dict(status="tokenization_rejected",results=[],audit=checked)
     directory.mkdir(parents=True,exist_ok=True)
     results=[]
-    for split in range(1,len(tokens)):
-        for index,op in enumerate(('+','-','*','/','^')):
-            remaining=int(deadline-time.monotonic())
-            if remaining<1:
-                return dict(status='budget_exhausted',results=results)
-            result=run_partition(tokens,split,op,target,
-                directory/f'{split}_{index}.json',min(per_partition,remaining))
-            results.append(dict(split=split,op=op,result=result))
-            if result['status']=='candidate_unverified':
-                return dict(status='candidate_unverified',results=results)
+    # Finish small partitions before spending the budget on large edge splits.
+    pending = sorted(checked['missing'],
+                     key=lambda pair: expected_subtree_count(len(tokens), pair[0]))
+    for split, op in pending:
+        index = '+-*/^'.index(op)
+        remaining = int(deadline - time.monotonic())
+        if remaining < 1:
+            return dict(status='budget_exhausted', results=results)
+        result = run_partition(tokens, split, op, target,
+                               directory/f'{split}_{index}.json', min(per_partition, remaining))
+        results.append(dict(split=split, op=op, result=result))
+        if result['status'] == 'candidate_unverified':
+            return dict(status='candidate_unverified', results=results)
     complete=all(r['result']['status'] in ('skipped','complete_rejected') for r in results)
     return dict(status='tokenization_rejected' if complete else 'incomplete',results=results)
 
