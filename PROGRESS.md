@@ -2161,3 +2161,27 @@ timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 23
 timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 12 3 4 5 6 7 89 --directory subpartitions_mask126 --seconds 60 --per-partition 10
 timeout 35 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 30 --per-partition 10
 ```
+
+## 2026-12-14 — mask 127 and timeout measurements
+
+Parent 35c244be. Linux, 768 MiB address space. No exponent cap, 4096-bit
+power threshold with symbolic fallback. The first run used the parent
+scheduler. Split 3 power completed in 6.797 s. Eight partitions completed
+before split 2 multiplication timed out. Reproduced missing budget_seconds
+on timeout (KeyError). Added parent elapsed time and effective allocation
+to each attempt without changing worker identity. 35 targeted tests passed
+in 3.093 s. Full suite not run.
+
+The second run finished three more partitions, including multiplication,
+then split 6 addition timed out after 2.007 s with only 2 s allocated.
+See mask127_20261214.json and mask127_20261214b.json. Peak reported worker
+RSS 14,208 KiB excludes timeouts. Audit advanced from 9 to 20 of 35,
+3,703,125 to 9,609,375 trees. No candidate. Global search incomplete.
+Resume split 6 with a fresh budget, then allow longer for edge splits.
+Saved completions are skipped on replay.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_schedule_subpartitions test_select_unfinished test_resume_subpartition test_recursive_residue test_audit_subpartitions test_lazy_exponent test_symbolic_residue test_residue_integration test_run_subpartition
+timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 60 --per-partition 20
+timeout 35 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 30 --per-partition 20
+```

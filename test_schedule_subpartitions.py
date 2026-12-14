@@ -52,3 +52,14 @@ class SchedulerTests(unittest.TestCase):
                        return_value={'status':'candidate_unverified'}) as worker:
                 run(tokens,99,d,10)
                 self.assertEqual(worker.call_args.args[1:3], (2,'-'))
+
+    def test_timeout_reports_actual_budget_and_wall_time(self):
+        with tempfile.TemporaryDirectory() as d, patch(
+            'schedule_subpartitions.time.monotonic', side_effect=[0, 4.1, 9.2, 9.3]
+        ), patch('schedule_subpartitions.run_partition', return_value={'status':'timeout'}):
+            result = run(['2','3'], 99, d, seconds=10, per_partition=10)
+            self.assertEqual(result['status'], 'budget_exhausted')
+            attempt, = result['results']
+            self.assertEqual(attempt['budget_seconds'], 5)
+            self.assertAlmostEqual(attempt['wall_seconds'], 5.1)
+            self.assertEqual(attempt['result'], {'status':'timeout'})

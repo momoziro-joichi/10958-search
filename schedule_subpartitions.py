@@ -28,12 +28,15 @@ def run(tokens, target, directory, seconds=60, per_partition=5):
                      key=lambda pair: expected_subtree_count(len(tokens), pair[0]))
     for split, op in pending:
         index = '+-*/^'.index(op)
-        remaining = int(deadline - time.monotonic())
+        started = time.monotonic()
+        remaining = int(deadline - started)
         if remaining < 1:
             return dict(status='budget_exhausted', results=results)
+        budget = min(per_partition, remaining)
         result = run_partition(tokens, split, op, target,
-                               directory/f'{split}_{index}.json', min(per_partition, remaining))
-        results.append(dict(split=split, op=op, result=result))
+                               directory/f'{split}_{index}.json', budget)
+        results.append(dict(split=split, op=op, result=result, budget_seconds=budget,
+                            wall_seconds=time.monotonic() - started))
         if result['status'] == 'candidate_unverified':
             return dict(status='candidate_unverified', results=results)
     complete=all(r['result']['status'] in ('skipped','complete_rejected') for r in results)
