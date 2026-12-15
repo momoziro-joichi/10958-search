@@ -583,5 +583,10 @@ no unknown trees, so the fallback cannot change their results.
 
 The scheduler orders missing partitions by their exact expression counts.
 Partial runs report only attempted partitions. Attempt records include the actual budget and parent wall time even on timeout. Resume mask 127 on Linux with
-`timeout 35 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 30 --per-partition 20`.
+`timeout 60 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 55 --per-partition 40 --min-start 40`.
 See PROGRESS.md for coverage. Tokenizations differ greatly in cost.
+
+Use --min-start to set the minimum whole seconds available before starting
+a partition (default 1). budget_deferred reports the next split and operator
+without launching it. Resume with a fresh budget. This threshold cannot
+guarantee that a worker finishes.

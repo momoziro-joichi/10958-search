@@ -63,3 +63,23 @@ class SchedulerTests(unittest.TestCase):
             self.assertEqual(attempt['budget_seconds'], 5)
             self.assertAlmostEqual(attempt['wall_seconds'], 5.1)
             self.assertEqual(attempt['result'], {'status':'timeout'})
+
+    def test_defer_short_tail_and_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            with patch('schedule_subpartitions.time.monotonic', side_effect=[0, 7.9]), \
+                    patch('schedule_subpartitions.run_partition', side_effect=AssertionError):
+                result = run(['2','3'], 5, d, 10, 5, min_start=3)
+            self.assertEqual(result, dict(status='budget_deferred', results=[],
+                                         remaining_seconds=2, next_partition=[1,'+']))
+            self.assertEqual(run(['2','3'], 5, d, 10, 5, 3)['status'], 'candidate_unverified')
+
+    def test_minimum_start_boundary(self):
+        with tempfile.TemporaryDirectory() as d:
+            for minimum in (True, 0, 6, 2.5):
+                with self.assertRaises(ValueError):
+                    run(['2','3'], 5, d, 10, 5, minimum)
+            with patch('schedule_subpartitions.time.monotonic', side_effect=[0,7,8]), \
+                    patch('schedule_subpartitions.run_partition',
+                          return_value={'status':'candidate_unverified'}):
+                result = run(['2','3'], 5, d, 10, 5, 3)
+            self.assertEqual(result['results'][0]['budget_seconds'], 3)

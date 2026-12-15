@@ -2185,3 +2185,24 @@ timeout 45 prlimit --as=805306368 python -m unittest test_schedule_subpartitions
 timeout 65 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 60 --per-partition 20
 timeout 35 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 30 --per-partition 20
 ```
+
+## 2026-12-15 — mask 127, defer short allocations
+
+Parent e5154a5c. Linux, 768 MiB address space, no exponent cap. The 4096-bit
+power threshold leaves unsupported comparisons unresolved. The first run
+completed all five split 6 operations and split 1 addition. Split 1 subtraction
+timed out with 18 s allocated. On resume with a minimum of 40 s, subtraction
+finished in 22.731 s and multiplication was deferred with 32 s remaining.
+Attempt wall times sum to 101.781 s. Peak reported RSS 14,208 KiB excludes
+timeout. See mask127_20261215.json and mask127_20261215b.json.
+Seven new records cover 7,406,250 trees, bringing coverage to 27/35
+(17,015,625 trees). No candidate, global search incomplete. Next resume
+split 1 multiplication and remaining edge partitions. Checkpoint identity
+unchanged. 37 targeted tests passed in 2.700 s, full suite not run.
+Replay skips saved partitions.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_schedule_subpartitions test_select_unfinished test_resume_subpartition test_recursive_residue test_audit_subpartitions test_lazy_exponent test_symbolic_residue test_residue_integration test_run_subpartition
+timeout 85 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 80 --per-partition 40 --min-start 18
+timeout 60 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 55 --per-partition 40 --min-start 40
+```

@@ -1,0 +1,40 @@
+{
+  "status": "budget_deferred",
+  "results": [
+    {
+      "split": 1,
+      "op": "-",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 2062500,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 2062500,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 1,
+        "op": "-",
+        "target": "10958",
+        "budget_seconds": 40,
+        "memory_mib": 768,
+        "seconds": 22.664786270000008,
+        "peak_rss_kib": 14080
+      },
+      "budget_seconds": 40,
+      "wall_seconds": 22.73139021899999
+    }
+  ],
+  "remaining_seconds": 32,
+  "next_partition": [
+    1,
+    "*"
+  ]
+}
