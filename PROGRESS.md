@@ -2206,3 +2206,21 @@ timeout 45 prlimit --as=805306368 python -m unittest test_schedule_subpartitions
 timeout 85 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 80 --per-partition 40 --min-start 18
 timeout 60 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 55 --per-partition 40 --min-start 40
 ```
+
+## 2026-12-16 — complete mask 127 and measure tree coverage
+
+Parent f21119cc. Linux, 768 MiB virtual memory per worker. No exponent cap.
+4096-bit power threshold with symbolic fallback. Eight remaining partitions
+covered 16,500,000 trees in 151.160 s summed wall time, peak RSS 14,208 KiB.
+Replay launched zero workers and validated 35 partitions (33,515,625 trees).
+See mask127_20261216.json and coverage_20261216.json. No candidate.
+187/256 masks cover 53,192,691 of 892,467,691 syntactic trees including
+invalid expressions. Global search incomplete. Next mask 159 (see README).
+39 targeted tests passed in 2.329 s including partial coverage and overlap.
+Full suite not run. The coverage command reads checkpoints without writing.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_structural_coverage test_schedule_subpartitions test_select_unfinished test_resume_subpartition test_recursive_residue test_audit_subpartitions test_lazy_exponent test_symbolic_residue test_residue_integration test_run_subpartition
+timeout 365 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 360 --per-partition 60 --min-start 45
+python structural_coverage.py
+```

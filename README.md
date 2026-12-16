@@ -582,8 +582,8 @@ with matching shared sources, inputs and complete counts. These records had
 no unknown trees, so the fallback cannot change their results.
 
 The scheduler orders missing partitions by their exact expression counts.
-Partial runs report only attempted partitions. Attempt records include the actual budget and parent wall time even on timeout. Resume mask 127 on Linux with
-`timeout 60 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 55 --per-partition 40 --min-start 40`.
+Partial runs report only attempted partitions. Attempt records include the actual budget and parent wall time even on timeout. Run `python structural_coverage.py` to audit completed masks and partial records. Tree counts include invalid expressions and repeated values. They measure structural coverage, not elapsed time. Resume mask 159 on Linux with
+`timeout 95 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 678 9 --directory subpartitions_mask159 --seconds 90 --per-partition 15 --min-start 10`.
 See PROGRESS.md for coverage. Tokenizations differ greatly in cost.
 
 Use --min-start to set the minimum whole seconds available before starting
