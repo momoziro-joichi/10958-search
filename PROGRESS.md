@@ -2224,3 +2224,21 @@ timeout 45 prlimit --as=805306368 python -m unittest test_structural_coverage te
 timeout 365 prlimit --as=805306368 python schedule_subpartitions.py --tokens 1 2 3 4 5 6 7 89 --directory subpartitions_mask127 --seconds 360 --per-partition 60 --min-start 45
 python structural_coverage.py
 ```
+
+## 2026-12-17 — shared deadline across masks
+
+Parent 44801a53. Linux, 768 MiB address space per process, 120 s total
+and 15 s per worker. No exponent cap. The 4096-bit materialization guard
+allows unknowns, which prevent completion. Masks 159, 175 and 183 finished
+90 partitions in 52.500 s wall, peak worker RSS 14,592 KiB. No candidate.
+6,187,500 new trees, 59,380,191 of 892,467,691 covered. 190/256 masks
+complete. Global search incomplete. Next mask 187. See batch_20261217.json
+and coverage_20261217.json. Replay selects new pending work. To reproduce
+the initial selection use the parent checkpoint set with the new batch code.
+42 targeted tests passed in 2.177 s. Full suite not run.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_structural_batch test_structural_coverage test_schedule_subpartitions test_select_unfinished test_resume_subpartition test_recursive_residue test_audit_subpartitions test_lazy_exponent test_symbolic_residue test_residue_integration test_run_subpartition
+timeout 125 prlimit --as=805306368 python structural_batch.py --seconds 120 --limit 3 --per-partition 15
+python structural_coverage.py
+```
