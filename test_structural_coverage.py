@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+from unittest.mock import patch
+from audit_subpartitions import audit
 from pathlib import Path
 
 from resume_subpartition import run
@@ -18,7 +20,9 @@ class CoverageTests(unittest.TestCase):
             directory = Path(root)/'subpartitions_mask3'
             directory.mkdir()
             run(['1','2','3'], 1, '+', 999, directory/'1_0.json')
-            result = coverage('123', 999, path, root)
+            with patch('select_unfinished.audit', wraps=audit) as checked:
+                result = coverage('123', 999, path, root)
+            self.assertEqual(checked.call_count, 3)
             # One concatenation, two single cuts with five operators each,
             # two bracketings with 25 operator pairs each.
             self.assertEqual(result['total_trees'], 61)

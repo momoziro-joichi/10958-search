@@ -2242,3 +2242,30 @@ timeout 45 prlimit --as=805306368 python -m unittest test_structural_batch test_
 timeout 125 prlimit --as=805306368 python structural_batch.py --seconds 120 --limit 3 --per-partition 15
 python structural_coverage.py
 ```
+
+## 2026-12-18 — single-pass coverage and masks 187, 189, 190
+
+Parent 59dd40af. Linux, 768 MiB address space per process, 120 s total,
+15 s per worker. No exponent cap. 4096-bit power threshold with symbolic
+fallback. All 90 partitions completed in 58.931 s, peak worker RSS
+14,592 KiB. No candidate. 6,187,500 new trees, 65,567,691 of 892,467,691
+covered. 193/256 masks complete. Global search incomplete. Next mask 191
+needs longer edge budgets (see README). Evidence in batch_20261218.json
+and coverage_20261218.json. Replay selects new work.
+
+Coverage now collects partial counts during selection, avoiding a second
+audit of pending masks. Identical output on the finished checkpoint set.
+Best of three groups of five calls was 72.7 ms before and 63.0 ms after
+for reporting only. Baseline used the parent coverage module with the
+default selector interface. 42 targeted tests passed in 2.337 s.
+Full suite not run. For baseline timing substitute coverage_before for
+structural_coverage after exporting the parent module as below.
+
+```sh
+timeout 45 prlimit --as=805306368 python -m unittest test_structural_batch test_structural_coverage test_schedule_subpartitions test_select_unfinished test_resume_subpartition test_recursive_residue test_audit_subpartitions test_lazy_exponent test_symbolic_residue test_residue_integration test_run_subpartition
+timeout 125 prlimit --as=805306368 python structural_batch.py --seconds 120 --limit 3 --per-partition 15
+python structural_coverage.py
+git show 59dd40af:structural_coverage.py > coverage_before.py
+timeout 20 prlimit --as=805306368 python -m timeit -n 5 -r 3 -s 'from coverage_before import coverage' "coverage('123456789',10958,'structural_checkpoint_residue.json','.')"
+timeout 20 prlimit --as=805306368 python -m timeit -n 5 -r 3 -s 'from structural_coverage import coverage' "coverage('123456789',10958,'structural_checkpoint_residue.json','.')"
+```

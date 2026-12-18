@@ -4,10 +4,11 @@ from structural_resume import identity
 from structural_checkpoint import load
 from audit_subpartitions import audit
 
-def select(digits,target,checkpoint,root):
+def select(digits,target,checkpoint,root, *, include_partial=False):
     ident=identity(digits,target)
     completed=load(checkpoint,ident)['completed']
     pending=[]; reused=[]
+    partial = []
     for mask in range(1 << (len(digits)-1)):
         if str(mask) in completed:
             reused.append(mask);continue
@@ -20,5 +21,11 @@ def select(digits,target,checkpoint,root):
             result=audit(tokens,target,Path(root)/f'subpartitions_mask{mask}')
             if result['status']=='tokenization_rejected':
                 reused.append(mask);continue
+            if include_partial and result['rejected']:
+                partial.append(dict(mask=mask, rejected=result['rejected'],
+                                    missing=result['missing']))
         pending.append(dict(mask=mask,tokens=tokens))
-    return dict(reused=reused,pending=pending)
+    state = dict(reused=reused, pending=pending)
+    if include_partial:
+        state['partial'] = partial
+    return state

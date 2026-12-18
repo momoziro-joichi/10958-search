@@ -595,3 +595,8 @@ The batch shares one deadline across masks and reserves a full worker
 budget before each launch. It stops on the first incomplete mask or
 unverified candidate. batch_complete applies only to the selected batch.
 Use structural_coverage.py to check remaining work.
+
+For larger eight-token masks such as 191, allow more than the default
+15 seconds per worker. Try `timeout 365 prlimit --as=805306368 python structural_batch.py --seconds 360 --limit 1 --per-partition 60`.
+The coverage report uses the same audit pass for pending masks and partial
+counts. Run it after workers finish for a stable comparison.
