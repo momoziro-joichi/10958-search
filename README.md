@@ -600,3 +600,9 @@ For larger eight-token masks such as 191, allow more than the default
 15 seconds per worker. Try `timeout 365 prlimit --as=805306368 python structural_batch.py --seconds 360 --limit 1 --per-partition 60`.
 The coverage report uses the same audit pass for pending masks and partial
 counts. Run it after workers finish for a stable comparison.
+
+On budget_deferred, rerun structural_batch.py with the same checkpoint
+directory and enough time for the next worker. Mask 191 completed in two
+runs (26 then 9 disjoint partitions). See PROGRESS.md for measurements.
+The audit reads worker source hashes once per populated split and still
+checks every saved operator and source manifest.

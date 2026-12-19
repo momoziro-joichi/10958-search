@@ -18,13 +18,18 @@ def audit(tokens,target,directory):
             d[k]=v
         return d
     for split in range(1,len(tokens)):
+        template = None
         for index,op in enumerate(('+','-','*','/','^')):
             path=Path(directory)/f'{split}_{index}.json'
             try: saved=json.loads(path.read_text(),object_pairs_hook=unique)
             except FileNotFoundError:
                 missing.append([split,op]);continue
             count=expected_subtree_count(len(tokens),split)
-            expected = completion_record(tokens, split, op, target)
+            # All operators at this split have identical counts and sources.
+            # Keep the source snapshot local to this split and audit call.
+            if template is None:
+                template = completion_record(tokens, split, op, target)
+            expected = dict(template, identity=dict(template['identity'], op=op))
             if not compatible(saved, expected):
                 raise ValueError(f'checkpoint mismatch: {path}')
             rejected+=count

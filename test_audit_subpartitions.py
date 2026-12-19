@@ -49,3 +49,23 @@ class AuditTests(unittest.TestCase):
             p.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
                 audit(['2','3'],99,d)
+
+    def test_operator_and_source_checks_after_first_record(self):
+        from resume_subpartition import completion_record
+        from unittest.mock import patch
+        tokens = ['2', '3', '4']
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            for split in (1, 2):
+                for i, op in enumerate('+-*/^'):
+                    record = completion_record(tokens, split, op, 99)
+                    (path / f'{split}_{i}.json').write_text(json.dumps(record))
+            with patch('audit_subpartitions.completion_record', wraps=completion_record) as build:
+                self.assertEqual(audit(tokens, 99, path)['rejected'], 50)
+                self.assertEqual(build.call_count, 2)
+            last = path / '2_4.json'
+            for field, value in [('op', '+'), ('sources', {})]:
+                bad = dict(record, identity=dict(record['identity'], **{field: value}))
+                last.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):
+                    audit(tokens, 99, path)

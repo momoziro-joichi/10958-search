@@ -2269,3 +2269,33 @@ git show 59dd40af:structural_coverage.py > coverage_before.py
 timeout 20 prlimit --as=805306368 python -m timeit -n 5 -r 3 -s 'from coverage_before import coverage' "coverage('123456789',10958,'structural_checkpoint_residue.json','.')"
 timeout 20 prlimit --as=805306368 python -m timeit -n 5 -r 3 -s 'from structural_coverage import coverage' "coverage('123456789',10958,'structural_checkpoint_residue.json','.')"
 ```
+
+## 2026-12-19 — mask 191 and audit cost
+
+From f6c38458 on Linux Python 3.12.16. Mask 191 (1 2 3 4 5 6 78 9)
+rejected 33,515,625 trees. First run deferred with 29 whole seconds left
+after 26 partitions (119.990 s). Resume completed the other nine in
+152.573 s. Checked disjoint split/operator keys and identical final
+coverage with the parent audit. Peak reported worker RSS 14,592 KiB.
+No 10958 candidate. 194/256 masks complete, 99,083,316/892,467,691
+trees covered (11.10%). No exponent cap, 4096-bit materialization threshold
+with symbolic fallback. Global search incomplete. Next start at mask 194
+using the default batch limits. Replays on current records select new work.
+
+Audit now shares the source snapshot within one split only. No change
+to checkpoint identity. Added later-operator and stale-source tests.
+84 discovered tests passed in 3.230 s. Mask 190 read-only audit during
+search, best of five groups of 30 calls, 4.22 to 1.56 ms per call.
+This measures reporting overhead only.
+
+```sh
+timeout 50 prlimit --as=805306368 python -m unittest discover > /tmp/tests19 2>&1
+timeout 155 prlimit --as=805306368 python structural_batch.py --seconds 150 --limit 1 --per-partition 30 > batch_20261219.json
+python structural_coverage.py > coverage_20261219_partial.json
+timeout 245 prlimit --as=805306368 python structural_batch.py --seconds 240 --limit 1 --per-partition 45 > batch_20261219_resume.json
+python structural_coverage.py > coverage_20261219.json
+git show f6c38458:audit_subpartitions.py > audit_before19.py
+for module in audit_before19 audit_subpartitions; do
+  timeout 15 prlimit --as=805306368 python -m timeit -n 30 -r 5 -s "from $module import audit" "audit(['12','3','4','5','6','78','9'],10958,'subpartitions_mask190')"
+done
+```
