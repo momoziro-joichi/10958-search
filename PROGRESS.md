@@ -2299,3 +2299,30 @@ for module in audit_before19 audit_subpartitions; do
   timeout 15 prlimit --as=805306368 python -m timeit -n 30 -r 5 -s "from $module import audit" "audit(['12','3','4','5','6','78','9'],10958,'subpartitions_mask190')"
 done
 ```
+
+## 2026-12-20 — masks 194 through 198
+
+Parent 27646ebb, Linux Python 3.12.16. All 90 partitions completed in
+5.432 s with peak worker RSS 14720 KiB, virtual memory limit 768 MiB.
+27,500 additional trees rejected, 99,110,816 of 892,467,691 covered.
+199 masks complete. No candidate for 10958, global search incomplete.
+No exponent cap in this traversal, symbolic fallback above 4096 bits.
+Next run the batch from mask 199. Replaying selects pending work only.
+
+Missing directories now cost one stat instead of up to 40 failed reads.
+Coverage JSON identical before and after. Best of three sets of ten calls
+on the resulting records was 48.2 vs 36.8 ms for reporting only.
+Added absence, empty-directory equivalence and access error checks.
+Full discovery did not finish within 75 s. 45 targeted tests passed
+in 3.115 s including verifier and exponent cases. Isolate slow tests next.
+
+```sh
+timeout 125 prlimit --as=805306368 python structural_batch.py --seconds 120 --limit 5 --per-partition 15 > batch_20261220.json
+python structural_coverage.py > coverage_20261220.json
+git show 27646ebb:audit_subpartitions.py > audit_before20.py
+for module in audit_before20 audit_subpartitions; do
+timeout 15 prlimit --as=805306368 python -m timeit -n 10 -r 3 -s "import select_unfinished, $module; select_unfinished.audit=$module.audit; from structural_coverage import coverage" "coverage('123456789',10958,'structural_checkpoint_residue.json','.')"
+done
+timeout 75 prlimit --as=805306368 python -m unittest discover
+timeout 40 prlimit --as=805306368 python -m unittest test_audit_subpartitions test_select_unfinished test_schedule_subpartitions test_structural_batch test_structural_coverage test_resume_subpartition test_run_subpartition test_verifier test_digit_powers test_lazy_exponent test_recursive_residue
+```

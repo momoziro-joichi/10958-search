@@ -606,3 +606,7 @@ directory and enough time for the next worker. Mask 191 completed in two
 runs (26 then 9 disjoint partitions). See PROGRESS.md for measurements.
 The audit reads worker source hashes once per populated split and still
 checks every saved operator and source manifest.
+
+An absent partition directory counts as entirely pending. The read-only
+audit checks it once and propagates permission errors. Existing records
+still require full compatibility checks before reuse.

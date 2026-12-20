@@ -69,3 +69,16 @@ class AuditTests(unittest.TestCase):
                 last.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):
                     audit(tokens, 99, path)
+
+    def test_absent_directory_matches_empty_without_file_reads(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as root:
+            tokens = list('123456789')
+            expected = audit(tokens, 10958, root)
+            absent = Path(root) / 'absent'
+            with patch.object(Path, 'read_text', side_effect=AssertionError):
+                self.assertEqual(audit(tokens, 10958, absent), expected)
+            self.assertFalse(absent.exists())
+            with patch.object(Path, 'stat', side_effect=PermissionError):
+                with self.assertRaises(PermissionError):
+                    audit(tokens, 10958, absent)
