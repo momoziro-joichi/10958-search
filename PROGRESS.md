@@ -2326,3 +2326,33 @@ done
 timeout 75 prlimit --as=805306368 python -m unittest discover
 timeout 40 prlimit --as=805306368 python -m unittest test_audit_subpartitions test_select_unfinished test_schedule_subpartitions test_structural_batch test_structural_coverage test_resume_subpartition test_run_subpartition test_verifier test_digit_powers test_lazy_exponent test_recursive_residue
 ```
+
+## 2026-12-21 — exact roots and masks 199–202
+
+Parent acd7a2a2, Linux Python 3.12.16. The previous 75 s cutoff did
+not identify a single culprit. Verbose discovery showed a long edge
+comparison, and an isolated 5 s run of test_large_limits reached but
+did not finish the power boundary test. Exact roots now reject impossible
+multiplicities of two, handle powers of two directly and verify isqrt.
+For the noncube 2^10000 only, best of three groups of three calls fell
+from 69.2 ms to 861 ns. No full-search speedup inferred.
+Added 6156 small direct comparisons plus large powers and near misses.
+139 tests passed in 111.258 s with a 120 s limit. Overlapping targeted
+run passed 23 tests in 36.635 s. Bounded solver defaults to |e| <= 100.
+Do not reuse old bounded checkpoints across the source change.
+
+Structural batch (independent of search.py) completed 80 partitions in
+7.236 s, peak worker RSS 14720 KiB, virtual limit 768 MiB. Coverage
+identical before and after the root edit. Added 149375 trees, now
+99260191/892467691, 203 masks complete. No 10958 candidate, incomplete.
+No structural exponent cap, symbolic fallback beyond 4096 bits.
+Next resume at mask 203 and profile test_edges. Replay selects new work.
+
+```sh
+timeout 125 prlimit --as=805306368 python structural_batch.py --seconds 120 --limit 4 --per-partition 15 > batch_20261221.json
+python structural_coverage.py > coverage_20261221.json
+git show acd7a2a2:search.py > before21.py
+for m in before21 search; do timeout 15 prlimit --as=805306368 python -m timeit -n 3 -r 3 -s "from $m import integer_nth_root_exact as root; n=1<<10000" 'root(n,3)'; done
+timeout 120 prlimit --as=805306368 python -m unittest discover -v
+timeout 60 prlimit --as=805306368 python -m unittest test_exact_root_fast test_large_limits test_exponent_queries test_verifier test_search test_root_cache test_structural_coverage test_structural_batch
+```

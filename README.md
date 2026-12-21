@@ -610,3 +610,9 @@ checks every saved operator and source manifest.
 An absent partition directory counts as entirely pending. The read-only
 audit checks it once and propagates permission errors. Existing records
 still require full compatibility checks before reuse.
+
+For bounded inverse search, search.py now checks the multiplicity of 2
+before root extraction and verifies integer square roots by squaring.
+Use a new path for bounded checkpoints tied to older search.py hashes.
+Structural checkpoints have separate dependencies. Allow more than 75 s
+for full unittest discovery (see PROGRESS.md for the measured environment).

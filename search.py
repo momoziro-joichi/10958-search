@@ -1,5 +1,6 @@
 from fractions import Fraction
 from functools import lru_cache
+from math import isqrt
 
 
 # ============================================================
@@ -81,6 +82,19 @@ def integer_nth_root_exact(n, exponent):
 
     if exponent >= n.bit_length():
         return None
+
+    # Every prime factor of a perfect power has multiplicity divisible
+    # by the exponent. For powers of two this condition is sufficient.
+    if not n & 1:
+        twos = (n & -n).bit_length() - 1
+        if twos % exponent:
+            return None
+        if twos == n.bit_length() - 1:
+            return 1 << (twos // exponent)
+
+    if exponent == 2:
+        root = isqrt(n)
+        return root if root * root == n else None
 
     lo = 0
     hi = 1 << ((n.bit_length() + exponent - 1) // exponent)
