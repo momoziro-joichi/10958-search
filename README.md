@@ -616,3 +616,8 @@ before root extraction and verifies integer square roots by squaring.
 Use a new path for bounded checkpoints tied to older search.py hashes.
 Structural checkpoints have separate dependencies. Allow more than 75 s
 for full unittest discovery (see PROGRESS.md for the measured environment).
+
+Single-digit reverse queries compare normalized Fraction components directly
+without caching failed leaf targets. For test timings on Python 3.12 use
+`python -m unittest discover --durations 4`. Keep bounded checkpoint files
+from earlier solver versions separate.

@@ -2356,3 +2356,45 @@ for m in before21 search; do timeout 15 prlimit --as=805306368 python -m timeit 
 timeout 120 prlimit --as=805306368 python -m unittest discover -v
 timeout 60 prlimit --as=805306368 python -m unittest test_exact_root_fast test_large_limits test_exponent_queries test_verifier test_search test_root_cache test_structural_coverage test_structural_batch
 ```
+
+## 2026-12-22 — single-digit reverse queries and masks 203–206
+
+Parent 961b3810, Linux Python 3.12.16. Precompute digit integers and
+avoid constructing Fractions on every leaf. Added checks for all ten
+digits including negative, normalized and large fractional targets.
+First 120 targets of 12345 across two edge splits and both inversion modes
+gave identical 480 answers, 1.526 s before vs 1.148 s after (one run,
+default |e| <= 100, lookup disabled). This measures bounded queries only.
+140 tests passed in 100.696 s. Slowest were test_edges (28.522 s) and
+high-cap right inverse queries (24.364 s). Old bounded checkpoints have
+different source hashes and were not reused.
+
+Independent structural batch completed 95 partitions in 10.141 s,
+peak worker RSS 14720 KiB, virtual limit 768 MiB. No exponent cap,
+4096-bit threshold for symbolic fallback. Added 402500 rejected trees,
+99662691/892467691 total, 207 masks complete. Coverage unchanged by
+the leaf edit. No 10958 candidate. Global search incomplete. Next start
+at mask 207 and profile high-cap right inversion. Replay selects new work.
+
+```sh
+timeout 125 prlimit --as=805306368 python structural_batch.py --seconds 120 --limit 4 --per-partition 15 > batch_20261222.json
+python structural_coverage.py > coverage_20261222.json
+git show 961b3810:search.py > before22.py
+timeout 40 prlimit --as=805306368 python - <<'PY'
+import before22, search, time
+targets=list(before22.make_solver('12345')[0](0,5))[:120]
+def run(module):
+    start=time.perf_counter()
+    out=[]
+    for split in (1,4):
+        for edges in (False, True):
+            dp, rev=module.make_solver('12345',root_split=split,lookup_digits=0,edge_inversion=edges)
+            out.extend(rev(0,5,t) for t in targets)
+            rev.cache_clear()
+            dp.cache_clear()
+    print(module.__name__,len(out),time.perf_counter()-start)
+    return out
+assert run(before22)==run(search)
+PY
+timeout 165 prlimit --as=805306368 python -m unittest discover --durations 4
+```

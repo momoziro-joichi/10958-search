@@ -17,3 +17,17 @@ class ExactRoots(unittest.TestCase):
                 for delta in (-1, 1):
                     self.assertIsNone(root(n + delta, exponent))
         self.assertIsNone(root(1 << 10000, 3))
+
+
+class DigitLeaves(unittest.TestCase):
+    def test_uncached_leaf_matches_fraction(self):
+        from fractions import Fraction
+        from search import make_solver
+        digits = '0123456789'
+        _, reverse = make_solver(digits, lookup_digits=0)
+        for i, digit in enumerate(digits):
+            for target in (i, Fraction(3*i, 3), Fraction(i*2+1, 2),
+                           Fraction(-i), Fraction(1 << 10000, 3)):
+                expected = digit if Fraction(i) == target else None
+                self.assertEqual(reverse(i, i+1, target), expected)
+        self.assertEqual(reverse.cache_info().currsize, 0)
