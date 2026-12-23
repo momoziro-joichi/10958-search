@@ -31,3 +31,17 @@ class DigitLeaves(unittest.TestCase):
                 expected = digit if Fraction(i) == target else None
                 self.assertEqual(reverse(i, i+1, target), expected)
         self.assertEqual(reverse.cache_info().currsize, 0)
+
+    def test_zero_run_stops_before_nonzero_digit(self):
+        from fractions import Fraction
+        from search import make_solver
+        for lookup in (0, 4):
+            dp, reverse = make_solver('20003', lookup_digits=lookup,
+                                      max_abs_exponent=2000)
+            for target in (0, -1, 1, Fraction(1, 2), 2000):
+                self.assertEqual(reverse(1, 4, target),
+                                 '000' if target == 0 else None)
+            self.assertEqual(reverse.cache_info().currsize, 0)
+            self.assertEqual(dp.cache_info().currsize, 0)
+            self.assertEqual(reverse(1, 5, 3), '0003')
+            self.assertEqual(reverse(0, 4, 2000), '2000')

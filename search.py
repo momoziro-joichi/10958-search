@@ -306,6 +306,10 @@ def make_solver(digits, *, root_split=None, lookup_digits=4, edge_inversion=True
                 for v, expr in full_dp(i, j).items()}
 
     digit_values = tuple(map(int, digits))
+    zero_end = list(range(len(digits) + 1))
+    for pos in reversed(range(len(digits))):
+        if digits[pos] == "0":
+            zero_end[pos] = zero_end[pos + 1]
 
     def can_make(i, j, target):
         # Do not retain millions of distinct failed single-digit targets.
@@ -317,6 +321,10 @@ def make_solver(digits, *, root_split=None, lookup_digits=4, edge_inversion=True
                     return None
                 target = target.numerator
             return digits[i:j] if digit_values[i] == target else None
+        # An all-zero interval can only produce zero: division by zero
+        # and 0^0 are undefined. Avoid caching distinct impossible targets.
+        if i < j <= zero_end[i]:
+            return digits[i:j] if target == 0 else None
         restricted_root = root_split is not None and i == 0 and j == len(digits)
         if j - i <= lookup_digits and not restricted_root:
             return tuple_table(i, j).get((target.numerator, target.denominator))

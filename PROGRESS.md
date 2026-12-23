@@ -2398,3 +2398,37 @@ assert run(before22)==run(search)
 PY
 timeout 165 prlimit --as=805306368 python -m unittest discover --durations 4
 ```
+
+## 2026-12-23 — zero runs and masks 207–210
+
+Parent 2cb29abd, Linux Python 3.12.16. Precomputed zero-run endpoints
+allow constant-time recognition before reverse and table caches. Concatenation,
+addition, subtraction and multiplication preserve zero, and neither division
+nor powers are defined for two zero operands. Regression tests check cache
+sizes and adjacent nonzero digits. The high-cap right-inverse test (|e| <= 2000)
+took 27.476 s before and 4.214 s after in one paired run. The full suite
+passed 141 tests in 70.661 s. Default bounded cap remains 100. Use a fresh
+bounded checkpoint path. The nine-digit structural traversal contains no
+zero digits and uses separate sources, so this timing does not measure it.
+
+Structural batch completed 85 partitions in 22.206 s with peak worker RSS
+14592 KiB and 768 MiB virtual limit. No exponent cap, symbolic fallback
+beyond 4096 bits. Added 2080625 rejected trees, 101743316/892467691 total,
+211 masks complete. No 10958 candidate, global search incomplete. Resume
+at mask 211. Next profile repeated subtree generation in the structural
+worker without changing checkpoint semantics. Replay selects pending work.
+
+```sh
+timeout 150 prlimit --as=805306368 python structural_batch.py --seconds 140 --limit 4 --per-partition 20 > batch_20261223.json
+python structural_coverage.py > coverage_20261223.json
+git show 2cb29abd:search.py > before23.py
+timeout 90 prlimit --as=805306368 python - <<'PY'
+import before23, search, test_right_inverse as t, time
+for m in (before23, search):
+    t.make_solver=m.make_solver
+    start=time.perf_counter()
+    t.RightInverseTests('test_high_cap_exponent_queries').debug()
+    print(m.__name__,time.perf_counter()-start)
+PY
+timeout 180 prlimit --as=805306368 python -m unittest discover --durations 4
+```

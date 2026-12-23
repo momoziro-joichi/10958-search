@@ -621,3 +621,7 @@ Single-digit reverse queries compare normalized Fraction components directly
 without caching failed leaf targets. For test timings on Python 3.12 use
 `python -m unittest discover --durations 4`. Keep bounded checkpoint files
 from earlier solver versions separate.
+
+In bounded reverse search an all-zero substring can only evaluate to zero.
+The solver returns the original digits for zero and rejects other targets
+before filling caches. This relies on division by zero and 0^0 being undefined.
