@@ -2432,3 +2432,31 @@ for m in (before23, search):
 PY
 timeout 180 prlimit --as=805306368 python -m unittest discover --durations 4
 ```
+
+## 2026-12-24 — bounded right subtree reuse, masks 211–214
+
+Parent c973e8b8, Linux Python 3.12.16. A fixed ordered tuple replaces
+repeated generation of the same suffix for 1–4 tokens when split > 1.
+The Cartesian product and evaluation order are unchanged. Compared against
+the streaming reference for suffix widths 1–5. Schema 3 pins new worker
+sources. Historical schemas require exact reviewed hashes. Mixed hashes
+failed validation and pre-run coverage matched coverage_20261223.json.
+143 tests passed in 91.769 s.
+
+Synthetic 4+4 split enumeration only, 390625 trees, best of three pairs:
+50.1 ms before vs 22.0 ms after. No end-to-end speedup inferred.
+Batch completed 95 partitions in 12.007 s, peak worker RSS 14720 KiB,
+virtual limit 768 MiB. No exponent cap, symbolic fallback beyond 4096 bits.
+Added 402500 rejected trees, 102145816/892467691 total, 215 masks complete.
+No 10958 candidate, global search incomplete. Resume at mask 215 and
+measure evaluation costs on large splits. Replay selects pending work.
+
+```sh
+git show c973e8b8:structural_subpartition.py > before24.py
+for module in before24 structural_subpartition; do
+timeout 20 prlimit --as=805306368 python -m timeit -n 2 -r 3 -s "from $module import subtree_partition" "sum(1 for _ in subtree_partition(tuple('98765432'),4,'+'))"
+done
+timeout 150 prlimit --as=805306368 python structural_batch.py --seconds 140 --limit 4 --per-partition 20 > batch_20261224.json
+python structural_coverage.py > coverage_20261224.json
+timeout 180 prlimit --as=805306368 python -m unittest discover --durations 3
+```

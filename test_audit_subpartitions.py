@@ -44,7 +44,7 @@ class AuditTests(unittest.TestCase):
             run(['2','3'],99,d,10)
             p=Path(d)/'1_0.json'
             data=json.loads(p.read_text())
-            self.assertEqual(data['schema'],2)
+            self.assertEqual(data['schema'],3)
             del data['identity']['sources']['recursive_residue.py']
             p.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
@@ -82,3 +82,16 @@ class AuditTests(unittest.TestCase):
             with patch.object(Path, 'stat', side_effect=PermissionError):
                 with self.assertRaises(PermissionError):
                     audit(tokens, 10958, absent)
+
+    def test_schema_two_requires_historical_source_pair(self):
+        from resume_subpartition import compatible, completion_record
+        path = Path(__file__).parent / 'subpartitions_mask207' / '1_0.json'
+        saved = json.loads(path.read_text())
+        identity = saved['identity']
+        current = completion_record(identity['tokens'], 1, '+', 10958)
+        self.assertTrue(compatible(saved, current))
+        for name in ('resume_subpartition.py', 'structural_subpartition.py'):
+            sources = identity['sources'].copy()
+            sources[name] = current['identity']['sources'][name]
+            mixed = dict(saved, identity=dict(identity, sources=sources))
+            self.assertFalse(compatible(mixed, current))

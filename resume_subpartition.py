@@ -17,10 +17,19 @@ def completion_record(tokens, split, op, target):
     sources = {n: sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in names}
     identity = dict(tokens=list(tokens), split=split, op=op, target=str(Fraction(target)),
                     sources=sources)
-    return dict(schema=2, identity=identity, rejected=expected_subtree_count(len(tokens), split))
+    return dict(schema=3, identity=identity, rejected=expected_subtree_count(len(tokens), split))
 
 
 def compatible(saved, current):
+    # c973e8b streamed the same ordered Cartesian product. Only accept
+    # the exact historical source pair, checking every other hash below.
+    if isinstance(saved, dict) and saved.get('schema') in (1, 2):
+        sources = current['identity']['sources'].copy()
+        sources.update({
+            'resume_subpartition.py': 'b4afbda4eb3e743972c05a8327f66a72acfd28936b711823cbed847a8f1ff87b',
+            'structural_subpartition.py': '2f664f8f6f96f1a514fedabf4a975e507555ea68287f5a65d8063d274070dd07',
+        })
+        current = dict(current, schema=2, identity=dict(current['identity'], sources=sources))
     # At 1666b582 the same enumerator and matcher had no fallback. A completed
     # record had zero unknowns, so the new fallback would never be called.
     if isinstance(saved, dict) and saved.get('schema') == 1:

@@ -625,3 +625,8 @@ from earlier solver versions separate.
 In bounded reverse search an all-zero substring can only evaluate to zero.
 The solver returns the original digits for zero and rejects other targets
 before filling caches. This relies on division by zero and 0^0 being undefined.
+
+Structural partition workers reuse up to 625 right-hand expression trees
+per split when the left operand has multiple trees. Larger suffixes stream.
+New partition records use schema 3. Schemas 1 and 2 require their historical
+source hashes and matching partition metadata. Keep the saved records intact.

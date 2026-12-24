@@ -34,3 +34,13 @@ class CountTests(unittest.TestCase):
         from structural_subpartition import expected_subtree_count
         for n,k in [(1,1),(3,0),(3,3),(True,1),(3,True),(3,1.0)]:
             with self.assertRaises(ValueError): expected_subtree_count(n,k)
+
+class OrderedProductTests(unittest.TestCase):
+    def test_cached_and_streamed_order(self):
+        for suffix in ('3', '34', '345', '3456', '34567'):
+            tokens = tuple('12' + suffix)
+            reference = (('^', a, b) for a in trees(tokens[:2])
+                         for b in trees(tokens[2:]))
+            for actual, expected in zip(subtree_partition(tokens, 2, '^'),
+                                        reference, strict=True):
+                self.assertEqual(actual, expected)

@@ -8,8 +8,12 @@ from strategy_probe import trees
 def subtree_partition(tokens, split, op):
     if not 1 <= split < len(tokens) or op not in ('+', '-', '*', '/', '^'):
         raise ValueError('invalid root partition')
+    # Reuse immutable right trees in their original order. Four tokens
+    # have just 625 trees. Stream larger operands to bound memory.
+    suffix = tokens[split:]
+    cached = tuple(trees(suffix)) if split > 1 and len(suffix) <= 4 else None
     for left in trees(tokens[:split]):
-        for right in trees(tokens[split:]):
+        for right in cached if cached is not None else trees(suffix):
             yield op, left, right
 
 
