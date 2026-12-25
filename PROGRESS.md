@@ -2460,3 +2460,32 @@ timeout 150 prlimit --as=805306368 python structural_batch.py --seconds 140 --li
 python structural_coverage.py > coverage_20261224.json
 timeout 180 prlimit --as=805306368 python -m unittest discover --durations 3
 ```
+
+## 2026-12-25 — exact final comparisons and masks 215–218
+
+Parent 86607dda. Avoid allocating and caching the final Fraction on exact
+arithmetic roots. Compare integer cross products, including negative divisors.
+Schema 4 pins the new worker. Earlier versions require reviewed historical
+source pairs and metadata. Pre-run coverage matched coverage_20261224.json.
+145 tests passed in 119.538 s, including independent Fraction comparisons,
+zero divisors, symbolic powers and undefined operands.
+
+Synthetic 98765432 split 4 addition, one run each, Linux worker seconds
+3.217 to 1.704, peak RSS 12480 to 12160 KiB. Both rejected 390619 and
+left 6 unresolved. No synthetic cases counted toward coverage.
+Production batch completed 100 partitions in 37.260 s, peak worker RSS
+14592 KiB, virtual limit 768 MiB. No exponent cap, symbolic fallback
+beyond 4096 bits. Added 2333750 rejected trees, 104479566/892467691 total,
+219 masks complete. No 10958 candidate, global search incomplete.
+Resume at mask 219 and investigate the six synthetic unknowns separately.
+Replay selects pending work.
+
+```sh
+git show 86607dda:run_subpartition.py > before25.py
+for worker in before25 run_subpartition; do
+timeout 25 prlimit --as=805306368 python "$worker.py" --tokens 9 8 7 6 5 4 3 2 --split 4 --op + --seconds 20
+done
+timeout 150 prlimit --as=805306368 python structural_batch.py --seconds 140 --limit 4 --per-partition 20 > batch_20261225.json
+python structural_coverage.py > coverage_20261225.json
+timeout 180 prlimit --as=805306368 python -m unittest discover --durations 3
+```

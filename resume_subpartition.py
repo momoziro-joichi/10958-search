@@ -17,10 +17,18 @@ def completion_record(tokens, split, op, target):
     sources = {n: sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in names}
     identity = dict(tokens=list(tokens), split=split, op=op, target=str(Fraction(target)),
                     sources=sources)
-    return dict(schema=3, identity=identity, rejected=expected_subtree_count(len(tokens), split))
+    return dict(schema=4, identity=identity, rejected=expected_subtree_count(len(tokens), split))
 
 
 def compatible(saved, current):
+    # Older workers used Fraction arithmetic for the final comparison.
+    if isinstance(saved, dict) and saved.get('schema') in (1, 2, 3):
+        sources = current['identity']['sources'].copy()
+        sources.update({
+            'resume_subpartition.py': '02b86c1f9e42ac8de88f5482350dc47d6a10ffa9dbb105bf8aada0f00783291c',
+            'run_subpartition.py': '17137dc80b40c09b0b337e77cc847c362e007b82b1be3c630d5c28f44d8008c0',
+        })
+        current = dict(current, schema=3, identity=dict(current['identity'], sources=sources))
     # c973e8b streamed the same ordered Cartesian product. Only accept
     # the exact historical source pair, checking every other hash below.
     if isinstance(saved, dict) and saved.get('schema') in (1, 2):

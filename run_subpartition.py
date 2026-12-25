@@ -11,6 +11,29 @@ from recursive_residue import reject
 from structural_subpartition import subtree_partition, expected_subtree_count
 
 
+def matches_root(tree, target):
+    """Compare exact children by cross multiplication without caching the root."""
+    op, left, right = tree
+    if op == '^':
+        return probe.matches_target(tree, target)
+    a = probe.evaluate(left, 4096, None)
+    b = probe.evaluate(right, 4096, None)
+    if not isinstance(a, Fraction) or not isinstance(b, Fraction):
+        return probe.matches_target(tree, target)
+    x, y = a.numerator, a.denominator
+    u, v = b.numerator, b.denominator
+    n, d = target.numerator, target.denominator
+    if op == '+':
+        return (x*v + u*y)*d == n*y*v
+    if op == '-':
+        return (x*v - u*y)*d == n*y*v
+    if op == '*':
+        return x*u*d == n*y*v
+    if op == '/':
+        return u != 0 and x*v*d == n*y*u
+    raise ValueError('invalid operator')
+
+
 def run(tokens, split, op, target, seconds=5):
     if type(seconds) is not int or not 1 <= seconds <= 60:
         raise ValueError('seconds must be integer1..60')
@@ -30,7 +53,7 @@ def run(tokens, split, op, target, seconds=5):
     start=time.perf_counter();signal.alarm(seconds)
     try:
         for tree in subtree_partition(tokens,split,op):
-            match=probe.matches_target(tree,target)
+            match=matches_root(tree,target)
             if match is None:
                 match = reject(tree, target)
             if match is True:
