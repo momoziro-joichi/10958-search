@@ -17,10 +17,19 @@ def completion_record(tokens, split, op, target):
     sources = {n: sha256(Path(__file__).with_name(n).read_bytes()).hexdigest() for n in names}
     identity = dict(tokens=list(tokens), split=split, op=op, target=str(Fraction(target)),
                     sources=sources)
-    return dict(schema=4, identity=identity, rejected=expected_subtree_count(len(tokens), split))
+    return dict(schema=5, identity=identity, rejected=expected_subtree_count(len(tokens), split))
 
 
 def compatible(saved, current):
+    # The new bound only runs on unresolved trees. Prior complete
+    # partitions had no unresolved trees. Require the reviewed worker pair.
+    if isinstance(saved, dict) and saved.get('schema') in (1, 2, 3, 4):
+        sources = current['identity']['sources'].copy()
+        sources.update({
+            'resume_subpartition.py': '26a0e158ef0733b2df36a7d435eec3aeb81c030fff0a1845ab9fa1e35528a238',
+            'run_subpartition.py': '6653c76004b163619be2e92d62ea49ec4bcd313d20d96306a94e1494f36d1617',
+        })
+        current = dict(current, schema=4, identity=dict(current['identity'], sources=sources))
     # Older workers used Fraction arithmetic for the final comparison.
     if isinstance(saved, dict) and saved.get('schema') in (1, 2, 3):
         sources = current['identity']['sources'].copy()

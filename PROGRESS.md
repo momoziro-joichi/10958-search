@@ -2489,3 +2489,33 @@ timeout 150 prlimit --as=805306368 python structural_batch.py --seconds 140 --li
 python structural_coverage.py > coverage_20261225.json
 timeout 180 prlimit --as=805306368 python -m unittest discover --durations 3
 ```
+
+## 2026-12-26 — six nested power sums and masks 219–222
+
+Parent 024d9fba. All six synthetic unknowns were sums of positive nested
+powers. The residue fallback could not evaluate the outer powers. For
+positive integer +, *, ^ trees the new fallback computes min(value,65536).
+These operators are monotone on positive integers. Base one stays one
+and bases >= 2 already reach saturation at exponent 16. Reject only if
+the lower bound exceeds the target. Other cases retain residue checks.
+Schema 5 checks historical worker hashes for previously completed records.
+Pre-run coverage matched coverage_20261225.json. 147 tests passed in 71.735 s.
+
+Synthetic 98765432 addition split 4, one run each. Unknowns 6 to 0 out
+of 390625, worker time 1.378 to 1.405 s, peak RSS 12160 to 12276 KiB.
+Excluded from production totals. Production completed 115 partitions in
+54.352 s, peak worker RSS 14592 KiB, virtual limit 768 MiB. No exponent
+cap, symbolic fallback beyond 4096 bits. Added 6318750 rejected trees,
+110798316/892467691 total, 223 masks complete. No 10958 candidate,
+global search incomplete. Next resume mask 223 with --seconds 420
+--limit 1 --per-partition 60. Replay selects pending work.
+
+```sh
+git show 024d9fba:run_subpartition.py > before26.py
+for worker in before26 run_subpartition; do
+timeout 25 prlimit --as=805306368 python "$worker.py" --tokens 9 8 7 6 5 4 3 2 --split 4 --op + --seconds 20
+done
+timeout 165 prlimit --as=805306368 python structural_batch.py --seconds 155 --limit 4 --per-partition 20 > batch_20261226.json
+python structural_coverage.py > coverage_20261226.json
+timeout 200 prlimit --as=805306368 python -m unittest discover --durations 3
+```

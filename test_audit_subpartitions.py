@@ -44,7 +44,7 @@ class AuditTests(unittest.TestCase):
             run(['2','3'],99,d,10)
             p=Path(d)/'1_0.json'
             data=json.loads(p.read_text())
-            self.assertEqual(data['schema'],4)
+            self.assertEqual(data['schema'],5)
             del data['identity']['sources']['recursive_residue.py']
             p.write_text(json.dumps(data))
             with self.assertRaises(ValueError):

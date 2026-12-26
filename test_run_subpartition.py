@@ -40,3 +40,27 @@ class WorkerTests(unittest.TestCase):
                 tree = (op, child, child)
                 for target in map(Fraction, (0, 1, 10958)):
                     self.assertIs(matches_root(tree, target), probe.matches_target(tree, target))
+
+    def test_positive_bound(self):
+        import operator
+        from run_subpartition import positive_bound, reject_unknown
+        for a in (1, 2, 3, 65535, 65536, 65537):
+            for b in (1, 2, 15, 16, 17):
+                for op, fn in zip('+*^', (operator.add, operator.mul, operator.pow)):
+                    tree = (op, str(a), str(b))
+                    self.assertEqual(positive_bound(tree), min(fn(a, b), 65536))
+        for tree in [('^', '0', '0'), ('-', '9', '8'), ('/', '1', '2'),
+                     ('^', '2', ('-', '1', '3'))]:
+            self.assertIsNone(positive_bound(tree))
+        self.assertIsNone(reject_unknown(('^', '2', '17'), 131072))
+        self.assertEqual(positive_bound(('^', '1', ('^', '9', '99999'))), 1)
+
+    def test_six_nested_power_sums(self):
+        from run_subpartition import reject_unknown
+        for left in [('^', '9', ('^', '8', ('^', '7', '6'))),
+                     ('^', ('^', '9', ('^', '8', '7')), '6')]:
+            for exponent in [('^', '4', ('*', '3', '2')),
+                             ('^', '4', ('^', '3', '2')),
+                             ('^', ('^', '4', '3'), '2')]:
+                tree = ('+', left, ('^', '5', exponent))
+                self.assertIs(reject_unknown(tree, 10958), False)

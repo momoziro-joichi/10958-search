@@ -11,6 +11,33 @@ from recursive_residue import reject
 from structural_subpartition import subtree_partition, expected_subtree_count
 
 
+def positive_bound(tree):
+    """Return min(value, 65536) on positive integer +, *, ^ trees only."""
+    if isinstance(tree, str):
+        value = int(tree)
+        return min(value, 65536) if value > 0 else None
+    op, left, right = tree
+    if op not in ('+', '*', '^'):
+        return None
+    a = positive_bound(left)
+    b = positive_bound(right)
+    if a is None or b is None:
+        return None
+    if op == '+':
+        return min(a + b, 65536)
+    if op == '*':
+        return min(a * b, 65536)
+    # For a >= 2, exponent 16 already reaches the saturation point.
+    return min(a ** min(b, 16), 65536)
+
+
+def reject_unknown(tree, target):
+    bound = positive_bound(tree)
+    if bound is not None and bound > target:
+        return False
+    return reject(tree, target)
+
+
 def matches_root(tree, target):
     """Compare exact children by cross multiplication without caching the root."""
     op, left, right = tree
@@ -55,7 +82,7 @@ def run(tokens, split, op, target, seconds=5):
         for tree in subtree_partition(tokens,split,op):
             match=matches_root(tree,target)
             if match is None:
-                match = reject(tree, target)
+                match = reject_unknown(tree, target)
             if match is True:
                 result.update(status='candidate_unverified',candidate=tree);break
             result['rejected' if match is False else 'unresolved']+=1

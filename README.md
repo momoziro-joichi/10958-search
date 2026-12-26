@@ -628,9 +628,14 @@ before filling caches. This relies on division by zero and 0^0 being undefined.
 
 Structural partition workers reuse up to 625 right-hand expression trees
 per split when the left operand has multiple trees. Larger suffixes stream.
-New partition records use schema 4. Schemas 1 through 3 require their historical
+New partition records use schema 5. Schemas 1 through 4 require their historical
 source hashes and matching partition metadata. Keep the saved records intact.
 
 For four arithmetic operations at the root, the worker compares exact
 Fraction operands to the target by cross multiplication. Division by zero
 is rejected first. Powers and symbolic operands retain the original matcher.
+
+For unresolved trees containing only positive literals, addition,
+multiplication and powers, the worker computes a lower bound saturated
+at 65536. Only a strict excess over the target rejects a tree. The
+saturation point imposes no exponent limit on the search.
