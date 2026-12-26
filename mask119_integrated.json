@@ -1,0 +1,134 @@
+{
+  "wall_seconds": 2.079185955,
+  "results": [
+    {
+      "split": 4,
+      "op": "+",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 31250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 31250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "45",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 4,
+        "op": "+",
+        "target": "10958",
+        "budget_seconds": 10,
+        "memory_mib": 768,
+        "seconds": 0.39723110599999245,
+        "peak_rss_kib": 13312
+      }
+    },
+    {
+      "split": 4,
+      "op": "-",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 31250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 31250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "45",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 4,
+        "op": "-",
+        "target": "10958",
+        "budget_seconds": 10,
+        "memory_mib": 768,
+        "seconds": 0.42385490099999856,
+        "peak_rss_kib": 13440
+      }
+    },
+    {
+      "split": 4,
+      "op": "*",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 31250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 31250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "45",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 4,
+        "op": "*",
+        "target": "10958",
+        "budget_seconds": 10,
+        "memory_mib": 768,
+        "seconds": 0.3240570260000055,
+        "peak_rss_kib": 13440
+      }
+    },
+    {
+      "split": 4,
+      "op": "/",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 31250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 31250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "45",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 4,
+        "op": "/",
+        "target": "10958",
+        "budget_seconds": 10,
+        "memory_mib": 768,
+        "seconds": 0.5691729429999981,
+        "peak_rss_kib": 13440
+      }
+    }
+  ],
+  "resume": {
+    "status": "tokenization_rejected",
+    "results": [],
+    "audit": {
+      "status": "tokenization_rejected",
+      "rejected": 2062500,
+      "missing": [],
+      "tokens": [
+        "1",
+        "2",
+        "3",
+        "45",
+        "6",
+        "7",
+        "89"
+      ],
+      "target": "10958"
+    }
+  },
+  "completed_before": 182,
+  "completed_after": 183
+}

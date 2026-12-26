@@ -1,0 +1,104 @@
+{
+  "status": "budget_exhausted",
+  "results": [
+    {
+      "split": 2,
+      "op": "*",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 656250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 656250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 2,
+        "op": "*",
+        "target": "10958",
+        "budget_seconds": 20,
+        "memory_mib": 768,
+        "seconds": 7.203968838000037,
+        "peak_rss_kib": 14080
+      },
+      "budget_seconds": 20,
+      "wall_seconds": 7.29288065999981
+    },
+    {
+      "split": 2,
+      "op": "/",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 656250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 656250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 2,
+        "op": "/",
+        "target": "10958",
+        "budget_seconds": 20,
+        "memory_mib": 768,
+        "seconds": 8.610615789999883,
+        "peak_rss_kib": 14208
+      },
+      "budget_seconds": 20,
+      "wall_seconds": 8.685784836000039
+    },
+    {
+      "split": 2,
+      "op": "^",
+      "result": {
+        "status": "complete_rejected",
+        "rejected": 656250,
+        "unresolved": 0,
+        "candidate": null,
+        "expected": 656250,
+        "tokens": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "89"
+        ],
+        "split": 2,
+        "op": "^",
+        "target": "10958",
+        "budget_seconds": 14,
+        "memory_mib": 768,
+        "seconds": 11.386557250999886,
+        "peak_rss_kib": 14208
+      },
+      "budget_seconds": 14,
+      "wall_seconds": 11.516604276999715
+    },
+    {
+      "split": 6,
+      "op": "+",
+      "result": {
+        "status": "timeout"
+      },
+      "budget_seconds": 2,
+      "wall_seconds": 2.0069068610000613
+    }
+  ]
+}

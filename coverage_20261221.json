@@ -1,0 +1,21 @@
+{
+  "digits": "123456789",
+  "target": "10958",
+  "total_trees": 892467691,
+  "rejected_trees": 99260191,
+  "remaining_trees": 793207500,
+  "complete_masks": 203,
+  "pending_masks": 53,
+  "partial": [],
+  "next_mask": {
+    "mask": 203,
+    "tokens": [
+      "1",
+      "2",
+      "34",
+      "567",
+      "8",
+      "9"
+    ]
+  }
+}
